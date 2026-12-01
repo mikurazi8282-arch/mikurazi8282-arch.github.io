@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노티팝 게시판 · NotiPop Board</title>
+<meta name="description" content="노티팝 오류 신고와 건의를 남기는 게시판입니다.">
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+         background:#faf7f4; color:#222; -webkit-text-size-adjust:100%; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 16px 64px; }
+  header.top { background:linear-gradient(135deg,#fb8c00,#f57c00); color:#fff; border-radius:0 0 20px 20px;
+               padding:22px 20px 18px; margin:0 -16px 18px; }
+  header.top h1 { margin:0; font-size:24px; }
+  header.top p { margin:6px 0 0; font-size:14px; opacity:.92; }
+  .toprow { display:flex; align-items:flex-start; gap:10px; }
+  .topbtns { margin-left:auto; display:flex; gap:6px; flex:0 0 auto; }
+  .tbtn { background:rgba(255,255,255,.22); color:#fff; border:0; border-radius:999px;
+          padding:8px 12px; font-size:13px; cursor:pointer; }
+  .tbtn.solid { background:#fff; color:#e65100; font-weight:700; }
+  .who { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13px; }
+  .who img { width:26px; height:26px; border-radius:50%; }
+  .box { background:#fff; border:1px solid #eee0d5; border-radius:14px; padding:16px 18px; margin-bottom:16px; }
+  .box h2 { margin:0 0 10px; font-size:17px; }
+  .noticebox { background:#fff3e0; border-color:#ffcc80; }
+  .guidebox ol { margin:6px 0 0; padding-left:20px; }
+  .guidebox li { margin:7px 0; font-size:14px; line-height:1.55; }
+  .toolbar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .chip { border:1px solid #e0cfc0; background:#fff; border-radius:999px; padding:7px 13px;
+          font-size:13px; cursor:pointer; }
+  .chip.on { background:#fb8c00; border-color:#fb8c00; color:#fff; font-weight:700; }
+  .writebtn { margin-left:auto; background:#fb8c00; color:#fff; border:0; border-radius:999px;
+              padding:9px 18px; font-size:14px; font-weight:700; cursor:pointer; }
+  .post { background:#fff; border:1px solid #eee0d5; border-radius:12px; padding:13px 16px;
+          margin-bottom:9px; cursor:pointer; }
+  .post:hover { border-color:#ffcc80; }
+  .post .ttl { font-size:15px; font-weight:700; margin:0 0 4px; word-break:break-word; }
+  .post .meta, .meta { font-size:12px; color:#8a7a6d; }
+  .cat { display:inline-block; font-size:11px; font-weight:700; border-radius:6px; padding:2px 7px;
+         margin-right:6px; vertical-align:1px; }
+  .cat.error { background:#fdecea; color:#c62828; }
+  .cat.suggest { background:#e8f5e9; color:#2e7d32; }
+  .cat.question { background:#e3f2fd; color:#1565c0; }
+  .cat.notice { background:#fff3e0; color:#e65100; }
+  .dev { display:inline-block; font-size:11px; font-weight:700; border-radius:6px; padding:2px 7px;
+         background:#fb8c00; color:#fff; margin-left:6px; vertical-align:1px; }
+  .body { white-space:pre-wrap; word-break:break-word; font-size:14px; line-height:1.65; margin:12px 0; }
+  .rowbtns { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .btn { border:1px solid #e0cfc0; background:#fff; border-radius:8px; padding:8px 14px;
+         font-size:13px; cursor:pointer; }
+  .btn.primary { background:#fb8c00; border-color:#fb8c00; color:#fff; font-weight:700; }
+  .btn.danger { color:#c62828; border-color:#efc5c5; }
+  label.fl { display:block; font-size:13px; font-weight:700; margin:14px 0 6px; }
+  input.fi, select.fi, textarea.fi { width:100%; border:1px solid #ddd; border-radius:9px;
+         padding:10px 12px; font-size:14px; font-family:inherit; background:#fff; }
+  textarea.fi { min-height:220px; line-height:1.55; resize:vertical; }
+  .comment { border-top:1px solid #f3e7dc; padding:10px 2px; }
+  .comment .body { margin:5px 0 0; font-size:13.5px; }
+  .setupwarn { background:#fdecea; border:1px solid #efc5c5; color:#7f1d1d; border-radius:12px;
+               padding:13px 16px; font-size:13.5px; margin-bottom:16px; line-height:1.55; }
+  .empty { text-align:center; color:#a08b7a; font-size:14px; padding:26px 0; }
+  .hidden { display:none !important; }
+  footer { text-align:center; color:#a08b7a; font-size:12px; margin-top:28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="toprow">
+      <div>
+        <h1 id="tTitle">노티팝 게시판</h1>
+        <p id="tSub">오류 신고와 건의를 남기는 곳이에요</p>
+      </div>
+      <div class="topbtns">
+        <button class="tbtn" id="langBtn">English</button>
+        <button class="tbtn solid" id="authBtn">Google로 로그인</button>
+      </div>
+    </div>
+    <div class="who hidden" id="whoBox"><img id="whoImg" alt=""><span id="whoName"></span></div>
+  </header>
+
+  <div class="setupwarn hidden" id="setupWarn"></div>
+
+  <section class="box noticebox">
+    <h2>📌 <span id="tNotices">공지사항</span></h2>
+    <div id="noticeList"><div class="empty">…</div></div>
+  </section>
+
+  <section class="box guidebox">
+    <h2 id="tGuideTitle">오류가 났을 때, 이렇게 올려 주세요</h2>
+    <ol id="guideList"></ol>
+  </section>
+
+  <div id="listView">
+    <div class="toolbar" id="chips"></div>
+    <div id="postList"></div>
+  </div>
+
+  <div id="detailView" class="hidden">
+    <button class="btn" id="backBtn">← 목록으로</button>
+    <div class="box" style="margin-top:12px">
+      <div id="detailHead"></div>
+      <div class="body" id="detailBody"></div>
+      <div class="rowbtns" id="detailBtns"></div>
+    </div>
+    <div class="box">
+      <h2 style="font-size:15px">💬 <span id="tComments">댓글</span></h2>
+      <div id="commentList"></div>
+      <label class="fl" id="tCommentWrite">댓글 쓰기</label>
+      <textarea class="fi" id="commentInput" style="min-height:74px"></textarea>
+      <div class="rowbtns"><button class="btn primary" id="commentSend">등록</button></div>
+    </div>
+  </div>
+
+  <div id="writeView" class="hidden">
+    <button class="btn" id="writeBackBtn">← 목록으로</button>
+    <div class="box" style="margin-top:12px">
+      <h2 id="writeTitle">글쓰기</h2>
+      <label class="fl" id="tCat">분류</label>
+      <select class="fi" id="fCat"></select>
+      <label class="fl" id="tTitleF">제목</label>
+      <input class="fi" id="fTitle" maxlength="120">
+      <div id="verWrap">
+        <label class="fl" id="tVer">노티팝 버전 (설정 화면 맨 아래)</label>
+        <input class="fi" id="fVer" maxlength="40" placeholder="예: 1.7.108">
+      </div>
+      <label class="fl" id="tBody">내용</label>
+      <textarea class="fi" id="fBody"></textarea>
+      <div class="rowbtns">
+        <button class="btn primary" id="submitBtn">올리기</button>
+        <button class="btn" id="cancelBtn">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>NotiPop · <span id="tFooter">알림 보관함</span></footer>
+</div>
+<script>
+/* ============================================================
+   노티팝 게시판 설정 — Firebase 웹 앱 config를 아래에 붙여넣으세요.
+   (Firebase 콘솔 > 프로젝트 설정 > 내 앱 > 웹 앱 > SDK 설정 및 구성)
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyBIwf-boR0q0zKTDQyJjCUqdGFtymzdHqw",
+  authDomain: "notipop-board.firebaseapp.com",
+  projectId: "notipop-board",
+  storageBucket: "notipop-board.firebasestorage.app",
+  messagingSenderId: "64462992422",
+  appId: "1:64462992422:web:1ceb38acec41f9483ea2e7",
+  measurementId: "G-BGJPGC8R9E"
+};
+/* 공지를 쓰고 모든 글을 지울 수 있는 관리자 이메일 */
+const ADMIN_EMAILS = ["mikurazi8282@gmail.com"];
+
+const STR = {
+  ko: {
+    title: "노티팝 게시판", sub: "오류 신고와 건의를 남기는 곳이에요",
+    signIn: "Google로 로그인", signOut: "로그아웃", notices: "공지사항",
+    guideTitle: "오류가 났을 때, 이렇게 올려 주세요",
+    guide: [
+      "오류가 난 직후, 가능하면 30분 안에 올려 주세요. 시간이 지나면 진단 기록이 앞부분부터 밀려나서 원인을 찾기 어려워져요.",
+      "노티팝 설정 > 진단 모드에서 '최근 30분 복사'를 눌러 진단 기록을 복사해, 글에 붙여넣어 주세요.",
+      "어떤 순서로 눌렀을 때 생긴 일인지, 화면에 뭐라고 떴는지 적어 주세요.",
+      "노티팝 버전과 폰 기종을 적어 주세요. 버전은 설정 화면 맨 아래에서 볼 수 있어요."
+    ],
+    all: "전체", error: "오류 신고", suggest: "건의", question: "질문", notice: "공지",
+    write: "글쓰기", editPost: "글 수정", back: "← 목록으로",
+    cat: "분류", titleF: "제목", ver: "노티팝 버전 (설정 화면 맨 아래)", body: "내용",
+    submit: "올리기", save: "수정 저장", cancel: "취소",
+    edit: "수정", del: "삭제", comments: "댓글", commentWrite: "댓글 쓰기", send: "등록",
+    dev: "개발자", empty: "아직 글이 없어요", noNotice: "공지가 없어요",
+    needLogin: "먼저 Google로 로그인해 주세요", delConfirm: "이 글을 지울까요?",
+    delCommentConfirm: "이 댓글을 지울까요?",
+    fillTitle: "제목을 적어 주세요", fillBody: "내용을 적어 주세요",
+    fillComment: "댓글 내용을 적어 주세요",
+    setupWarn: "게시판 설정이 아직 끝나지 않았어요. 관리자: board 파일 위쪽 firebaseConfig에 Firebase 웹 앱 설정을 붙여넣어 주세요.",
+    footer: "알림 보관함",
+    tplError: "■ 무슨 일이 있었나요?\n\n\n■ 어떤 순서로 눌렀나요?\n1. \n2. \n\n■ 진단 기록 붙여넣기 (설정 > 진단 모드 > 최근 30분 복사)\n"
+  },
+  en: {
+    title: "NotiPop Board", sub: "Report errors and share suggestions",
+    signIn: "Sign in with Google", signOut: "Sign out", notices: "Notices",
+    guideTitle: "How to report an error",
+    guide: [
+      "Post as soon as you can — ideally within 30 minutes. Diagnostic logs are overwritten over time, which makes the cause harder to find.",
+      "In NotiPop, open Settings > Diagnostics, tap 'Copy last 30 minutes', and paste the log into your post.",
+      "Describe what you tapped, step by step, and what the screen showed.",
+      "Add your NotiPop version and phone model. The version is at the bottom of the Settings screen."
+    ],
+    all: "All", error: "Error report", suggest: "Suggestion", question: "Question", notice: "Notice",
+    write: "New post", editPost: "Edit post", back: "← Back to list",
+    cat: "Category", titleF: "Title", ver: "NotiPop version (bottom of Settings)", body: "Content",
+    submit: "Post", save: "Save", cancel: "Cancel",
+    edit: "Edit", del: "Delete", comments: "Comments", commentWrite: "Add a comment", send: "Post",
+    dev: "Developer", empty: "No posts yet", noNotice: "No notices",
+    needLogin: "Please sign in with Google first", delConfirm: "Delete this post?",
+    delCommentConfirm: "Delete this comment?",
+    fillTitle: "Please enter a title", fillBody: "Please enter content",
+    fillComment: "Please enter a comment",
+    setupWarn: "The board is not configured yet. Admin: paste your Firebase web app config into firebaseConfig at the top of the board file.",
+    footer: "Notification inbox",
+    tplError: "■ What happened?\n\n\n■ What did you tap, step by step?\n1. \n2. \n\n■ Paste the diagnostic log (Settings > Diagnostics > Copy last 30 minutes)\n"
+  }
+};
+const CATS = ["error", "suggest", "question"];
+
+let lang = localStorage.getItem("board_lang") ||
+  ((navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en");
+let user = null, db = null, configured = false;
+let posts = [], notices = [], filterCat = "all";
+let currentPost = null, currentComments = [], editingId = null;
+let unsubPosts = null, unsubNotices = null, unsubComments = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t = k => STR[lang][k];
+const isAdmin = () => !!user && ADMIN_EMAILS.includes(user.email || "");
+const isDev = email => ADMIN_EMAILS.includes(email || "");
+function fmtDate(ts) {
+  if (!ts) return "";
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleString(lang === "ko" ? "ko-KR" : "en-US",
+    { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  $("tTitle").textContent = t("title");
+  $("tSub").textContent = t("sub");
+  $("tNotices").textContent = t("notices");
+  $("tGuideTitle").textContent = t("guideTitle");
+  $("guideList").innerHTML = STR[lang].guide.map(g => "<li>" + esc(g) + "</li>").join("");
+  $("langBtn").textContent = lang === "ko" ? "English" : "한국어";
+  $("tComments").textContent = t("comments");
+  $("tCommentWrite").textContent = t("commentWrite");
+  $("commentSend").textContent = t("send");
+  $("backBtn").textContent = t("back");
+  $("writeBackBtn").textContent = t("back");
+  $("tCat").textContent = t("cat");
+  $("tTitleF").textContent = t("titleF");
+  $("tVer").textContent = t("ver");
+  $("tBody").textContent = t("body");
+  $("cancelBtn").textContent = t("cancel");
+  $("tFooter").textContent = t("footer");
+  if (!configured) $("setupWarn").textContent = t("setupWarn");
+  renderAuth(); renderChips(); renderNotices(); renderPosts();
+  if (currentPost) renderDetail();
+}
+$("langBtn").onclick = () => {
+  lang = lang === "ko" ? "en" : "ko";
+  localStorage.setItem("board_lang", lang);
+  applyLang();
+};
+
+/* ---------- Firebase init ---------- */
+try {
+  if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "붙여넣기") {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    configured = true;
+  }
+} catch (e) { configured = false; }
+if (!configured) $("setupWarn").classList.remove("hidden");
+
+function renderAuth() {
+  if (user) {
+    $("authBtn").textContent = t("signOut");
+    $("whoBox").classList.remove("hidden");
+    $("whoImg").src = user.photoURL || "";
+    $("whoName").textContent = (user.displayName || user.email || "") +
+      (isAdmin() ? " · " + t("dev") : "");
+  } else {
+    $("authBtn").textContent = t("signIn");
+    $("whoBox").classList.add("hidden");
+  }
+}
+$("authBtn").onclick = () => {
+  if (!configured) { alert(t("setupWarn")); return; }
+  if (user) { firebase.auth().signOut(); return; }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  firebase.auth().signInWithPopup(provider).catch(() => {
+    firebase.auth().signInWithRedirect(provider);
+  });
+};
+if (configured) {
+  firebase.auth().onAuthStateChanged(u => {
+    user = u; renderAuth(); renderChips();
+    if (currentPost) renderDetail();
+  });
+  unsubNotices = db.collection("posts").where("category", "==", "notice")
+    .orderBy("createdAt", "desc").limit(5)
+    .onSnapshot(s => { notices = s.docs.map(d => ({ id: d.id, ...d.data() })); renderNotices(); },
+                () => {});
+  unsubPosts = db.collection("posts").orderBy("createdAt", "desc").limit(100)
+    .onSnapshot(s => {
+      posts = s.docs.map(d => ({ id: d.id, ...d.data() }))
+        .filter(p => p.category !== "notice");
+      renderPosts();
+      if (currentPost) {
+        const fresh = posts.find(p => p.id === currentPost.id) ||
+                      notices.find(p => p.id === currentPost.id);
+        if (fresh) { currentPost = fresh; renderDetail(); }
+      }
+    }, () => {});
+}
+</script>
+<script>
+/* ---------- rendering ---------- */
+function catChip(c) { return '<span class="cat ' + c + '">' + esc(t(c)) + "</span>"; }
+function metaLine(p) {
+  return esc(p.authorName || "") + (isDev(p.authorEmail) ? '<span class="dev">' + esc(t("dev")) + "</span>" : "") +
+    " · " + esc(fmtDate(p.createdAt)) +
+    (p.category === "error" && p.version ? " · v" + esc(p.version) : "");
+}
+function postCard(p) {
+  return '<div class="post" data-open="' + p.id + '">' +
+    '<p class="ttl">' + catChip(p.category) + esc(p.title) + "</p>" +
+    '<div class="meta">' + metaLine(p) + "</div></div>";
+}
+function renderNotices() {
+  $("noticeList").innerHTML = notices.length
+    ? notices.map(postCard).join("")
+    : '<div class="empty">' + esc(t("noNotice")) + "</div>";
+  bindOpen($("noticeList"));
+}
+function renderChips() {
+  const cats = ["all"].concat(CATS);
+  $("chips").innerHTML = cats.map(c =>
+    '<button class="chip' + (filterCat === c ? " on" : "") + '" data-cat="' + c + '">' +
+    esc(t(c)) + "</button>").join("") +
+    '<button class="writebtn" id="writeBtn">' + esc(t("write")) + "</button>";
+  $("chips").querySelectorAll("[data-cat]").forEach(b =>
+    b.onclick = () => { filterCat = b.dataset.cat; renderChips(); renderPosts(); });
+  $("writeBtn").onclick = openWrite;
+}
+function renderPosts() {
+  const list = filterCat === "all" ? posts : posts.filter(p => p.category === filterCat);
+  $("postList").innerHTML = list.length
+    ? list.map(postCard).join("")
+    : '<div class="empty">' + esc(t("empty")) + "</div>";
+  bindOpen($("postList"));
+}
+function bindOpen(root) {
+  root.querySelectorAll("[data-open]").forEach(el =>
+    el.onclick = () => openPost(el.dataset.open));
+}
+function show(view) {
+  ["listView", "detailView", "writeView"].forEach(v =>
+    $(v).classList.toggle("hidden", v !== view));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- detail + comments ---------- */
+function openPost(id) {
+  currentPost = posts.find(p => p.id === id) || notices.find(p => p.id === id);
+  if (!currentPost) return;
+  renderDetail(); show("detailView");
+  if (unsubComments) unsubComments();
+  if (configured) {
+    unsubComments = db.collection("posts").doc(id).collection("comments")
+      .orderBy("createdAt", "asc").limit(200)
+      .onSnapshot(s => {
+        currentComments = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderComments();
+      }, () => {});
+  }
+}
+function renderDetail() {
+  const p = currentPost; if (!p) return;
+  $("detailHead").innerHTML =
+    '<p class="ttl" style="font-size:18px;font-weight:700;margin:0">' +
+    catChip(p.category) + esc(p.title) + "</p>" +
+    '<div class="meta" style="margin-top:6px">' + metaLine(p) + "</div>";
+  $("detailBody").textContent = p.body || "";
+  const mine = user && (user.uid === p.authorUid || isAdmin());
+  $("detailBtns").innerHTML =
+    (mine ? '<button class="btn" id="dEdit">' + esc(t("edit")) + "</button>" +
+            '<button class="btn danger" id="dDel">' + esc(t("del")) + "</button>" : "");
+  if (mine) {
+    $("dEdit").onclick = () => openWrite(p);
+    $("dDel").onclick = async () => {
+      if (!confirm(t("delConfirm"))) return;
+      await db.collection("posts").doc(p.id).delete();
+      currentPost = null; show("listView");
+    };
+  }
+}
+function renderComments() {
+  $("commentList").innerHTML = currentComments.map(c => {
+    const mine = user && (user.uid === c.authorUid || isAdmin());
+    return '<div class="comment"><div class="meta">' +
+      esc(c.authorName || "") +
+      (isDev(c.authorEmail) ? '<span class="dev">' + esc(t("dev")) + "</span>" : "") +
+      " · " + esc(fmtDate(c.createdAt)) +
+      (mine ? ' · <a href="#" data-cdel="' + c.id + '" style="color:#c62828">' +
+              esc(t("del")) + "</a>" : "") +
+      '</div><div class="body">' + esc(c.body || "") + "</div></div>";
+  }).join("");
+  $("commentList").querySelectorAll("[data-cdel]").forEach(a =>
+    a.onclick = async e => {
+      e.preventDefault();
+      if (!confirm(t("delCommentConfirm"))) return;
+      await db.collection("posts").doc(currentPost.id)
+        .collection("comments").doc(a.dataset.cdel).delete();
+    });
+}
+$("commentSend").onclick = async () => {
+  if (!user) { alert(t("needLogin")); return; }
+  const body = $("commentInput").value.trim();
+  if (!body) { alert(t("fillComment")); return; }
+  await db.collection("posts").doc(currentPost.id).collection("comments").add({
+    body, authorUid: user.uid, authorName: user.displayName || "",
+    authorEmail: user.email || "",
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  $("commentInput").value = "";
+};
+$("backBtn").onclick = () => { currentPost = null; show("listView"); };
+
+/* ---------- write / edit ---------- */
+function fillCatOptions(sel) {
+  const cats = isAdmin() ? CATS.concat(["notice"]) : CATS.slice();
+  $("fCat").innerHTML = cats.map(c =>
+    '<option value="' + c + '"' + (c === sel ? " selected" : "") + ">" +
+    esc(t(c)) + "</option>").join("");
+  syncVerWrap();
+}
+function syncVerWrap() {
+  $("verWrap").classList.toggle("hidden", $("fCat").value !== "error");
+  if ($("fCat").value === "error" && !$("fBody").value.trim())
+    $("fBody").value = t("tplError");
+}
+$("fCat").onchange = syncVerWrap;
+function openWrite(post) {
+  if (!user) { alert(t("needLogin")); return; }
+  editingId = post ? post.id : null;
+  $("writeTitle").textContent = post ? t("editPost") : t("write");
+  $("submitBtn").textContent = post ? t("save") : t("submit");
+  fillCatOptions(post ? post.category : "error");
+  $("fTitle").value = post ? post.title || "" : "";
+  $("fVer").value = post ? post.version || "" : "";
+  $("fBody").value = post ? post.body || "" : (lang && $("fCat").value === "error" ? t("tplError") : "");
+  syncVerWrap();
+  show("writeView");
+}
+$("writeBackBtn").onclick = () => show(currentPost ? "detailView" : "listView");
+$("cancelBtn").onclick = () => show(currentPost ? "detailView" : "listView");
+$("submitBtn").onclick = async () => {
+  if (!user) { alert(t("needLogin")); return; }
+  const title = $("fTitle").value.trim(), body = $("fBody").value.trim();
+  if (!title) { alert(t("fillTitle")); return; }
+  if (!body) { alert(t("fillBody")); return; }
+  const data = {
+    title, body, category: $("fCat").value,
+    version: $("fCat").value === "error" ? $("fVer").value.trim() : ""
+  };
+  if (editingId) {
+    data.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+    await db.collection("posts").doc(editingId).update(data);
+    const id = editingId; editingId = null;
+    currentPost = posts.find(p => p.id === id) || notices.find(p => p.id === id) || currentPost;
+    show("detailView");
+  } else {
+    data.authorUid = user.uid;
+    data.authorName = user.displayName || "";
+    data.authorEmail = user.email || "";
+    data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+    const ref = await db.collection("posts").add(data);
+    if (data.category !== "notice") { posts.unshift({ id: ref.id, ...data }); }
+    show("listView");
+  }
+};
+
+applyLang();
+</script>
+</body>
+</html>
