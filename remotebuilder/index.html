@@ -649,16 +649,16 @@
                 <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>PC · Tailscale 메뉴</span></div>
                 <div class="ts-ui">
                   <div style="font-size:.8rem;color:var(--muted);font-weight:700;margin-bottom:7px">이 PC (DESKTOP-…)</div>
-                  <div class="ts-row active"><span><b>DESKTOP-PC</b> · 내 기기</span><span class="ip">100.80.244.12 ← 이 숫자</span></div>
-                  <div class="ts-row"><span>내 폰 (Galaxy)</span><span class="ip">100.80.250.82</span></div>
+                  <div class="ts-row active"><span><b>DESKTOP-PC</b> · 내 기기</span><span class="ip">100.64.1.10 ← 이 숫자</span></div>
+                  <div class="ts-row"><span>내 폰 (Galaxy)</span><span class="ip">100.64.1.20</span></div>
                 </div>
                 <figcaption class="fig-cap">그림 3-A — PC 트레이 아이콘을 누르면 맨 위가 내 PC의 Tailscale IP (예시 숫자).</figcaption>
               </figure>
               <figure class="fig" style="margin:0">
                 <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>폰 · Tailscale 앱 기기 목록</span></div>
                 <div class="ts-ui">
-                  <div class="ts-row"><span><b>이 폰</b> · 연결됨</span><span class="ip">100.80.250.82</span></div>
-                  <div class="ts-row active"><span><b>DESKTOP-PC</b> · PC 쪽</span><span class="ip">100.80.244.12 ← 복사해서 사용</span></div>
+                  <div class="ts-row"><span><b>이 폰</b> · 연결됨</span><span class="ip">100.64.1.20</span></div>
+                  <div class="ts-row active"><span><b>DESKTOP-PC</b> · PC 쪽</span><span class="ip">100.64.1.10 ← 복사해서 사용</span></div>
                 </div>
                 <figcaption class="fig-cap">그림 3-B — 폰 앱 목록에서 PC 이름 아래 숫자가 같은 주소입니다.</figcaption>
               </figure>
@@ -682,8 +682,8 @@
               <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>PC 에이전트 실행 화면 (예시)</span></div>
               <pre class="console">RemoteBuilder Agent <span class="g">v1.1.24</span> 시작됨
 <span class="d">--------------------------------</span>
-<span class="hl-line"><span class="badge">1</span> 집 Wi-Fi   : http://192.168.50.181:8765</span>
-<span class="hl-line"><span class="badge" style="background:#2f7bff">2</span> Tailscale  : http://100.80.244.12:8765</span>
+<span class="hl-line"><span class="badge">1</span> 집 Wi-Fi   : http://192.168.0.10:8765</span>
+<span class="hl-line"><span class="badge" style="background:#2f7bff">2</span> Tailscale  : http://100.64.1.10:8765</span>
 <span class="hl-line"><span class="badge" style="background:#b7791f">3</span> 포트       : 8765</span>
 <span class="hl-line"><span class="badge" style="background:#1d9e57">4</span> 접속 토큰  : rb-••••••••••••  (창에 전체 표시)</span>
 <span class="d">[agent]</span> 대기 중… 폰에서 접속하세요</pre>
@@ -701,7 +701,7 @@
                 <li><b>집 Wi-Fi 슬롯:</b> 주소 칸에 <span class="badge">1</span>의 <b>192.168.x.x</b>, 포트 칸에 <span class="badge amber">3</span> <b>8765</b>, 토큰 칸에 <span class="badge green">4</span> 토큰 전체를 붙여넣습니다.</li>
                 <li><b>외부(Tailscale) 슬롯:</b> 주소 칸만 <span class="badge blue">2</span>의 <b>100.x.x.x</b>로 바꾸고, 포트·토큰은 똑같이 넣습니다. 포트와 토큰은 두 슬롯이 공통입니다.</li>
                 <li>저장 후 <b>연결 테스트</b>를 눌러 상단이 <b>● 연결됨</b>으로 바뀌면 성공입니다. 집에서는 집 슬롯, 밖에서는 외부 슬롯으로 전환해 씁니다.</li>
-                <li>주소를 적을 때 <span class="mono">http://</span>와 뒤의 <span class="mono">:8765</span>는 앱이 붙여 주므로, <b>숫자 IP만</b> 넣으면 됩니다. 칸이 나뉘어 있으면 그대로, 한 칸이면 <span class="mono">100.80.244.12:8765</span>처럼 붙여 넣습니다.</li>
+                <li>주소를 적을 때 <span class="mono">http://</span>와 뒤의 <span class="mono">:8765</span>는 앱이 붙여 주므로, <b>숫자 IP만</b> 넣으면 됩니다. 칸이 나뉘어 있으면 그대로, 한 칸이면 <span class="mono">100.64.1.10:8765</span>처럼 붙여 넣습니다.</li>
               </ol>
             </div>
             <figure class="fig" style="margin:0">
@@ -709,7 +709,7 @@
               <div class="phone-ui">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px"><b>리모트빌더 · 접속</b><span style="color:var(--green-ink);font-weight:800;font-size:.85rem">● 연결됨</span></div>
                 <div class="slot-tabs"><span>집 Wi-Fi</span><span class="on">외부 · Tailscale</span></div>
-                <div class="field focus"><label><span class="badge" style="background:#2f7bff">2</span> 주소 (IP) — 그림 4의 ②</label><div class="input">100.80.244.12</div></div>
+                <div class="field focus"><label><span class="badge" style="background:#2f7bff">2</span> 주소 (IP) — 그림 4의 ②</label><div class="input">100.64.1.10</div></div>
                 <div class="field"><label><span class="badge" style="background:#b7791f">3</span> 포트 — 그림 4의 ③</label><div class="input">8765</div></div>
                 <div class="field"><label><span class="badge" style="background:#1d9e57">4</span> 접속 토큰 — 그림 4의 ④</label><div class="input">rb-•••••••••••• (전체 붙여넣기)</div></div>
                 <div style="background:var(--dark);color:#fff;text-align:center;padding:11px;border-radius:9px;font-weight:800;font-size:.9rem">연결 테스트 · 저장</div>
