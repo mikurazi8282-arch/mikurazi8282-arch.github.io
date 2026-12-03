@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>RemoteBuilder — 폰으로 여는 PC 원격 빌드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  :root{
+    --bg:#f4f5f3; --bg2:#eceee9; --surface:#ffffff; --surface2:#f7f8f5;
+    --ink:#191c1a; --ink2:#3d443f; --muted:#6b746d; --line:#dde1da;
+    --green:#1d9e57; --green-ink:#0e6e3a; --green-soft:#e2f4e8;
+    --amber:#b7791f; --amber-soft:#fbf0d3;
+    --dark:#1e1f22; --dark2:#2b2d30; --dark-line:#3a3d42;
+    --code-bg:#1e1f22; --code-ink:#d6dae0; --code-green:#7ee2a0; --code-dim:#8b929e; --code-blue:#7cb3ff;
+    --radius:14px; --max:1120px;
+    --shadow:0 10px 30px rgba(20,30,22,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141517; --bg2:#191a1d; --surface:#1e1f22; --surface2:#24262a;
+      --ink:#eceee9; --ink2:#c6cbc4; --muted:#9aa198; --line:#31343a;
+      --green:#3ecf7a; --green-ink:#5fdd92; --green-soft:#173526;
+      --amber:#e0a93e; --amber-soft:#3a2f14;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Segoe UI",sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  a{color:var(--green-ink)}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+
+  /* ---------- header ---------- */
+  header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:18px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.06rem;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+  .brand-mark{width:32px;height:32px;border-radius:8px;background:var(--dark);display:grid;place-items:center;flex:none}
+  .brand-mark svg{width:19px;height:19px}
+  .nav-links{margin-left:auto;display:flex;gap:4px;align-items:center}
+  .nav-links a{color:var(--ink2);text-decoration:none;font-size:.93rem;font-weight:600;padding:9px 12px;border-radius:8px}
+  .nav-links a:hover{background:var(--surface2);color:var(--ink)}
+  .nav-cta{background:var(--dark);color:#fff !important}
+  @media (prefers-color-scheme: dark){.nav-cta{background:#eceee9;color:#141517 !important}}
+  @media (max-width:720px){.nav-links a:not(.nav-cta){display:none}}
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 56px;background:linear-gradient(180deg,var(--bg2),var(--bg))}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+  @media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:36px}}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;color:var(--green-ink);background:var(--green-soft);border-radius:999px;padding:6px 13px}
+  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  h1{font-size:2.55rem;line-height:1.18;letter-spacing:-.03em;margin:18px 0 16px;font-weight:800}
+  h1 .hl{color:var(--green-ink)}
+  @media (max-width:560px){h1{font-size:2rem}}
+  .hero p.lead{font-size:1.08rem;color:var(--ink2);margin:0 0 26px;max-width:34em}
+  .cta-row{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:10px;font-weight:700;font-size:.98rem;text-decoration:none;border:1px solid transparent;cursor:pointer}
+  .btn-primary{background:var(--green);color:#fff}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+  .hero-points{display:flex;gap:8px 22px;flex-wrap:wrap;margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
+  .hero-points span{display:inline-flex;align-items:center;gap:7px;font-size:.9rem;font-weight:600;color:var(--ink2)}
+  .hero-points svg{width:16px;height:16px;flex:none}
+
+  /* phone mockup */
+  .stage{position:relative}
+  .phone{max-width:330px;margin:0 auto;background:var(--dark);border-radius:30px;padding:10px;box-shadow:0 24px 50px rgba(10,15,12,.28)}
+  .phone-screen{background:#17181b;border-radius:22px;overflow:hidden;color:#e8eae6}
+  .phone-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
+  .phone-head b{font-size:1.02rem}
+  .conn{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:#7ee2a0;font-weight:700}
+  .conn i{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block}
+  .phone-body{padding:4px 16px 14px;min-height:252px}
+  .mock-pane{display:none}
+  .mock-pane.on{display:block}
+  .mock-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #26282d}
+  .mock-row:last-child{border-bottom:0}
+  .mock-row .nm{font-weight:600;font-size:.92rem}
+  .mock-row .sub{font-size:.76rem;color:#9aa198}
+  .mock-row .act{font-size:.8rem;color:#7cb3ff;font-weight:700;white-space:nowrap}
+  .build-btns{display:flex;gap:8px;margin:8px 0 12px}
+  .build-btns span{padding:7px 16px;border-radius:999px;font-size:.85rem;font-weight:700}
+  .build-btns .run{background:#2f7bff;color:#fff}
+  .build-btns .stop{border:1px solid #3a3d42;color:#c6cbc4}
+  .log{font-family:"JetBrains Mono",monospace;font-size:.68rem;line-height:1.75;color:#b9bec7;background:#101114;border-radius:10px;padding:11px 12px;word-break:keep-all}
+  .log .g{color:#7ee2a0}.log .d{color:#8b929e}
+  .phone-tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #26282d;background:#1b1c20}
+  .phone-tabs button{background:none;border:0;color:#8b929e;font:inherit;font-size:.78rem;font-weight:600;padding:10px 2px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:52px}
+  .phone-tabs button svg{width:19px;height:19px}
+  .phone-tabs button.on{color:#fff}
+  .phone-tabs button.on .tabpill{background:#3a3d4d;border-radius:999px;padding:2px 11px}
+  .tabpill{display:flex;padding:2px 11px}
+  .stage{padding-bottom:122px}
+  .agent-card{position:absolute;right:-6px;bottom:0;width:min(300px,86%);background:var(--code-bg);border:1px solid var(--dark-line);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.3);overflow:hidden}
+  @media (max-width:900px){.stage{padding-bottom:0}.agent-card{position:static;width:100%;max-width:330px;margin:14px auto 0}}
+  .agent-card .bar{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid var(--dark-line)}
+  .agent-card .bar i{width:9px;height:9px;border-radius:50%;display:block}
+  .agent-card .bar span{margin-left:6px;font-size:.72rem;color:var(--code-dim);font-family:"JetBrains Mono",monospace}
+  .agent-card pre{margin:0;padding:12px 14px;font-family:"JetBrains Mono",monospace;font-size:.68rem;line-height:1.8;color:var(--code-ink);white-space:pre-wrap;word-break:keep-all}
+  .agent-card .g{color:var(--code-green)}.agent-card .b{color:var(--code-blue)}.agent-card .d{color:var(--code-dim)}
+
+  /* ---------- sections ---------- */
+  section{padding:64px 0}
+  section.alt{background:var(--bg2)}
+  .sec-head{max-width:640px;margin-bottom:34px}
+  .sec-head h2{font-size:1.72rem;letter-spacing:-.02em;line-height:1.3;margin:0 0 10px;font-weight:800}
+  .sec-head p{color:var(--ink2);margin:0}
+  .sec-tag{font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:700;color:var(--green-ink);letter-spacing:.04em;margin-bottom:10px}
+
+  /* flow */
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media (max-width:900px){.flow{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:520px){.flow{grid-template-columns:1fr}}
+  .flow-step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .flow-step .num{font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:700;color:var(--green-ink);background:var(--green-soft);width:30px;height:30px;border-radius:8px;display:grid;place-items:center;margin-bottom:12px}
+  .flow-step h3{margin:0 0 6px;font-size:1.02rem}
+  .flow-step p{margin:0;font-size:.9rem;color:var(--ink2)}
+
+  /* compare */
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.compare{grid-template-columns:1fr}}
+  .cmp{border-radius:var(--radius);padding:24px;border:1px solid var(--line);background:var(--surface)}
+  .cmp.win{border-color:var(--green);background:var(--green-soft)}
+  .cmp h3{margin:0 0 4px;font-size:1.08rem;display:flex;align-items:center;gap:9px}
+  .cmp .who{font-size:.84rem;color:var(--muted);margin:0 0 16px}
+  .cmp ul{margin:0;padding:0;list-style:none}
+  .cmp li{display:flex;gap:9px;padding:8px 0;font-size:.94rem;color:var(--ink2);border-top:1px dashed var(--line)}
+  .cmp li:first-child{border-top:0}
+  .cmp li svg{width:17px;height:17px;flex:none;margin-top:3px}
+
+  /* features */
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media (max-width:900px){.feats{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){.feats{grid-template-columns:1fr}}
+  .feat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .feat .ic{width:40px;height:40px;border-radius:10px;background:var(--dark);display:grid;place-items:center;margin-bottom:14px}
+  @media (prefers-color-scheme: dark){.feat .ic{background:#eceee9}}
+  .feat .ic svg{width:21px;height:21px}
+  .feat h3{margin:0 0 6px;font-size:1.02rem}
+  .feat p{margin:0;font-size:.9rem;color:var(--ink2)}
+
+  /* build types */
+  .types{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .types button{font:inherit;font-weight:700;font-size:.92rem;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer;min-height:44px}
+  .types button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+  @media (prefers-color-scheme: dark){.types button.on{background:#eceee9;color:#141517;border-color:#eceee9}}
+  .type-desc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+  .type-desc .mono{font-size:.82rem;color:var(--green-ink);font-weight:700}
+  .type-desc p{margin:6px 0 0;color:var(--ink2);font-size:.95rem}
+
+  /* cleanup sequence */
+  .seq{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:seq}
+  @media (max-width:820px){.seq{grid-template-columns:1fr}}
+  .seq-step{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .seq-step::before{counter-increment:seq;content:counter(seq,decimal-leading-zero);font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.8rem;color:var(--green-ink)}
+  .seq-step h3{margin:8px 0 6px;font-size:1.02rem}
+  .seq-step p{margin:0;font-size:.9rem;color:var(--ink2)}
+
+  /* connect */
+  .conn-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.conn-grid{grid-template-columns:1fr}}
+  .conn-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .conn-card h3{margin:0 0 6px;font-size:1.08rem}
+  .conn-card p{margin:0 0 14px;font-size:.93rem;color:var(--ink2)}
+  .addr{font-family:"JetBrains Mono",monospace;font-size:.8rem;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:10px 13px;color:var(--ink2);word-break:break-all}
+
+  /* download */
+  .dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.dl-grid{grid-template-columns:1fr}}
+  .dl-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column}
+  .dl-card h3{margin:0 0 4px;font-size:1.1rem}
+  .dl-card .ver{font-family:"JetBrains Mono",monospace;font-size:.8rem;font-weight:700;color:var(--green-ink);margin-bottom:12px}
+  .dl-card ul{margin:0 0 20px;padding:0;list-style:none}
+  .dl-card li{display:flex;gap:9px;padding:6px 0;font-size:.92rem;color:var(--ink2)}
+  .dl-card li svg{width:16px;height:16px;flex:none;margin-top:4px}
+  .dl-card .btn{margin-top:auto;justify-content:center}
+
+  /* setup */
+  .setup{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}
+  @media (max-width:860px){.setup{grid-template-columns:1fr}}
+  .steps{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:8px 24px}
+  .step{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;font-size:.88rem;display:grid;place-items:center;margin-top:2px}
+  .step h3{margin:0 0 4px;font-size:1rem}
+  .step p{margin:0;font-size:.92rem;color:var(--ink2)}
+  .step code{font-family:"JetBrains Mono",monospace;font-size:.82em;background:var(--surface2);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+  .check{background:var(--amber-soft);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);border-radius:var(--radius);padding:22px 24px}
+  .check h3{margin:0 0 12px;font-size:1.02rem}
+  .check ul{margin:0;padding:0;list-style:none}
+  .check li{display:flex;gap:9px;padding:7px 0;font-size:.93rem;color:var(--ink2)}
+  .check li svg{width:17px;height:17px;flex:none;margin-top:4px}
+
+  /* security */
+  .sec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  @media (max-width:760px){.sec-grid{grid-template-columns:1fr}}
+  .sec-item{display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+  .sec-item svg{width:22px;height:22px;flex:none;margin-top:2px}
+  .sec-item h3{margin:0 0 4px;font-size:1rem}
+  .sec-item p{margin:0;font-size:.9rem;color:var(--ink2)}
+
+  /* faq */
+  .faq{max-width:760px}
+  details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:700;font-size:.98rem;padding:16px 20px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:1.3rem;font-weight:400;color:var(--muted);flex:none}
+  details[open ] summary::after{content:"–"}
+  details .a{padding:0 20px 18px;color:var(--ink2);font-size:.94rem}
+  details .a p{margin:0}
+
+  /* ---------- visual install guide ---------- */
+  .route{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:28px}
+  @media(max-width:760px){.route{grid-template-columns:1fr}.route .arr{transform:rotate(90deg);justify-self:center}}
+  .route-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-align:center}
+  .route-box b{display:block;font-size:.98rem;margin-bottom:4px}
+  .route-box span{font-size:.84rem;color:var(--muted);line-height:1.5;display:block}
+  .route .arr{align-self:center;color:var(--green-ink);font-weight:800;font-size:1.2rem}
+  .guide{display:flex;flex-direction:column;gap:18px}
+  .gstep{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .gstep-head{display:flex;gap:14px;padding:20px 22px 0;align-items:flex-start}
+  .gstep-head .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:grid;place-items:center}
+  .gstep-head h3{margin:2px 0 4px;font-size:1.08rem;line-height:1.35}
+  .gstep-head p{margin:0;color:var(--ink2);font-size:.93rem}
+  .gstep-body{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px 22px 22px}
+  @media(max-width:820px){.gstep-body{grid-template-columns:1fr}}
+  .gstep-body.single{grid-template-columns:1fr}
+  .howto{margin:0;padding-left:18px;color:var(--ink2);font-size:.93rem}
+  .howto li{margin:7px 0}
+  .howto b{color:var(--ink)}
+  .tip{margin-top:12px;background:var(--green-soft);border-radius:10px;padding:11px 13px;font-size:.88rem;color:var(--ink2)}
+  .warn{background:var(--amber-soft)}
+  .fig{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface2)}
+  .fig-cap{padding:9px 12px;font-size:.8rem;font-weight:700;color:var(--muted);border-top:1px solid var(--line);background:var(--surface)}
+  .winbar{display:flex;gap:6px;align-items:center;padding:9px 11px;background:var(--dark);color:#9aa198;font-size:.72rem;font-family:"JetBrains Mono",monospace}
+  .winbar i{width:9px;height:9px;border-radius:50%;display:block}
+  .console{margin:0;background:#101114;color:#d6dae0;font-family:"JetBrains Mono",monospace;font-size:.74rem;line-height:1.9;padding:14px;white-space:pre-wrap;word-break:break-all}
+  .console .g{color:#7ee2a0}.console .b{color:#7cb3ff}.console .d{color:#8b929e}
+  .hl-line{background:rgba(62,207,122,.16);border-radius:4px;padding:1px 4px}
+  .badge{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#e5484d;color:#fff;font-size:.68rem;font-weight:800;vertical-align:2px;margin-right:4px;font-family:"Pretendard Variable",sans-serif}
+  .badge.blue{background:#2f7bff}.badge.amber{background:#b7791f}.badge.green{background:#1d9e57}
+  .ts-ui,.phone-ui{padding:14px;background:var(--surface)}
+  .ts-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 11px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;background:var(--surface);font-size:.88rem}
+  .ts-row.active{border-color:var(--green);background:var(--green-soft)}
+  .ts-row .ip{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.82rem}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:4px}
+  .field .input{border:1.5px solid var(--line);border-radius:9px;padding:10px 11px;font-family:"JetBrains Mono",monospace;font-size:.84rem;background:var(--surface2);color:var(--ink);word-break:break-all}
+  .field.focus .input{border-color:#e5484d;background:#fff5f5}
+  @media(prefers-color-scheme:dark){.field.focus .input{background:#2a1d1d}}
+  .slot-tabs{display:flex;gap:7px;margin-bottom:12px}
+  .slot-tabs span{flex:1;text-align:center;padding:8px;border-radius:999px;border:1px solid var(--line);font-size:.84rem;font-weight:700;color:var(--muted)}
+  .slot-tabs span.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+  @media(prefers-color-scheme:dark){.slot-tabs span.on{background:#eceee9;color:#141517}}
+  .map-table{width:100%;border-collapse:collapse;font-size:.9rem}
+  .map-table th,.map-table td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .map-table th{font-size:.8rem;color:var(--muted)}
+  .map-table tr:last-child td{border-bottom:0}
+  /* ---------- visual usage guide ---------- */
+  .use-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+  .use-chips span{padding:6px 13px;border-radius:999px;border:1px solid var(--line);font-size:.82rem;font-weight:700;color:var(--muted)}
+  .use-chips span.on{background:#2f7bff;border-color:#2f7bff;color:#fff}
+  .use-actions{display:flex;gap:8px;margin:10px 0 4px}
+  .use-actions .run{flex:1;background:#2f7bff;color:#fff;text-align:center;padding:10px;border-radius:999px;font-weight:800;font-size:.9rem}
+  .use-actions .stop{padding:10px 18px;border:1px solid var(--line);border-radius:999px;font-weight:700;font-size:.9rem;color:var(--ink2)}
+  .use-progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+  .use-progress i{display:block;height:100%;width:62%;background:var(--green)}
+  .use-ok{display:flex;align-items:center;gap:8px;background:var(--green-soft);color:var(--green-ink);font-weight:800;font-size:.95rem;border-radius:10px;padding:11px 13px;margin-bottom:10px}
+  .use-dialog{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;background:var(--surface)}
+  .use-dialog .ttl{font-weight:800;font-size:.9rem;margin-bottom:8px}
+  .use-note{font-size:.84rem;color:var(--muted);line-height:1.55;margin-top:8px}
+  @media(max-width:640px){.map-table thead{display:none}.map-table,.map-table tbody,.map-table tr,.map-table td{display:block;width:100%}.map-table tr{padding:10px 11px;border-bottom:1px solid var(--line)}.map-table td{border:0;padding:3px 0}.map-table td:nth-child(2){display:none}}
+  footer{border-top:1px solid var(--line);padding:34px 0 44px;background:var(--bg2)}
+  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .foot .small{font-size:.85rem;color:var(--muted)}
+  .foot .ver{font-family:"JetBrains Mono",monospace;font-size:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="RemoteBuilder 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 8.5 3.5 12 7 15.5M17 8.5 20.5 12 17 15.5" stroke="#7ee2a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 5 10.5 19" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      </span>
+      RemoteBuilder
+    </a>
+    <nav class="nav-links" aria-label="페이지 메뉴">
+      <a href="#how">작동 방식</a>
+      <a href="#features">기능</a>
+      <a href="#download">다운로드</a>
+      <a href="#setup">설치 가이드</a>
+      <a href="#usage">사용법</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-cta" href="#setup">시작하기</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="kicker"><span class="dot"></span>안드로이드 원격 빌드 도구</span>
+        <h1>PC 앞에 없어도,<br><span class="hl">빌드는 돌아갑니다.</span></h1>
+        <p class="lead">RemoteBuilder는 폰에서 집 PC를 원격으로 조종해 안드로이드 앱을 빌드하는 도구입니다. 빌드를 걸어 두고 폰을 닫아도 PC 에이전트가 끝까지 빌드하고, 결과물을 클라우드 폴더에 자동으로 올려 둡니다.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#setup">설치 가이드 보기</a>
+          <a class="btn btn-ghost" href="#how">작동 방식</a>
+        </div>
+        <div class="hero-points">
+          <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7" stroke="#1d9e57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>앱을 닫아도 빌드 계속</span>
+          <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7" stroke="#1d9e57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>결과물 자동 복사</span>
+          <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7" stroke="#1d9e57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>키보관함으로 서명 키 관리</span>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="phone" aria-label="RemoteBuilder 폰 앱 화면 예시">
+          <div class="phone-screen">
+            <div class="phone-head">
+              <b>리모트빌더</b>
+              <span class="conn"><i></i>연결됨</span>
+            </div>
+            <div class="phone-body">
+              <div class="mock-pane on" data-pane="build">
+                <div class="build-btns"><span class="run">▶ 실행</span><span class="stop">중지</span></div>
+                <div class="log">
+                  <span class="g">빌드 성공</span><br>
+                  <span class="d">[agent]</span> 결과물을 업로드 폴더에 복사했어요:<br>
+                  NotiPop_1.7.109_app_aab.aab<br>
+                  <span class="d">[agent]</span> 매핑 파일도 복사했어요:<br>
+                  NotiPop_1.7.109_app_aab_mapping.txt
+                </div>
+              </div>
+              <div class="mock-pane" data-pane="project">
+                <div class="mock-row"><div><div class="nm">NotiPop</div><div class="sub">백업 1개 · v1.7.109</div></div><span class="act">펼치기</span></div>
+                <div class="mock-row"><div><div class="nm">GameRemote</div><div class="sub">백업 1개 · v1.1.15</div></div><span class="act">펼치기</span></div>
+                <div class="mock-row"><div><div class="nm">RemoteBuilder</div><div class="sub">백업 3개 · v1.1.18–20</div></div><span class="act">펼치기</span></div>
+              </div>
+              <div class="mock-pane" data-pane="files">
+                <div class="mock-row"><div><div class="nm">NotiPop_v1_7_109.zip</div><div class="sub">프로젝트 원본</div></div><span class="act">풀기</span></div>
+                <div class="mock-row"><div><div class="nm">app / build.gradle.kts</div><div class="sub">PC 프로젝트 폴더</div></div><span class="act">열기</span></div>
+                <div class="mock-row"><div><div class="nm">즐겨찾기 (0)</div><div class="sub">길게 눌러 등록</div></div><span class="act">이동</span></div>
+              </div>
+              <div class="mock-pane" data-pane="connect">
+                <div class="mock-row"><div><div class="nm">집 Wi-Fi 주소</div><div class="sub">192.168.x.x:8765</div></div><span class="act" style="color:#7ee2a0">연결됨</span></div>
+                <div class="mock-row"><div><div class="nm">Tailscale 주소</div><div class="sub">100.x.x.x:8765 · 외부용 슬롯</div></div><span class="act">전환</span></div>
+                <div class="mock-row"><div><div class="nm">키 백업 목록</div><div class="sub">키보관함 등록·복원</div></div><span class="act">열기</span></div>
+              </div>
+              <div class="mock-pane" data-pane="apk">
+                <div class="mock-row"><div><div class="nm">NotiPop_1.7.109_app_aab.aab</div><div class="sub">폰용 AAB</div></div><span class="act">다운로드</span></div>
+                <div class="mock-row"><div><div class="nm">NotiPop_1.7.109_wear_aab.aab</div><div class="sub">워치용 AAB</div></div><span class="act">다운로드</span></div>
+                <div class="mock-row"><div><div class="nm">app-debug.apk</div><div class="sub">디버그 APK</div></div><span class="act">다운로드</span></div>
+              </div>
+            </div>
+            <div class="phone-tabs" role="tablist" aria-label="앱 탭 미리보기">
+              <button type="button" data-tab="project"><span class="tabpill"><svg viewBox="0 0 24 24" fill="none"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" stroke="currentColor" stroke-width="1.8"/></svg></span>프로젝트</button>
+              <button type="button" class="on" data-tab="build"><span class="tabpill"><svg viewBox="0 0 24 24" fill="none"><path d="M7 5.5v13l11-6.5z" fill="currentColor"/></svg></span>빌드</button>
+              <button type="button" data-tab="files"><span class="tabpill"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="1.8"/></svg></span>파일</button>
+              <button type="button" data-tab="apk"><span class="tabpill"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>APK</button>
+              <button type="button" data-tab="connect"><span class="tabpill"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>접속</button>
+            </div>
+          </div>
+        </div>
+        <div class="agent-card" aria-hidden="true">
+          <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>PC 에이전트 · :8765</span></div>
+          <pre><span class="d">[agent]</span> BUILD FINISHED <span class="g">SUCCESS</span>
+<span class="d">[agent]</span> 결과물을 업로드 폴더에 복사했어요
+<span class="d">[agent]</span> 빌드 로그는 폰에서 이어볼 수 있어요</pre>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- HOW -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">HOW IT WORKS</div>
+        <h2>폰은 지시만 내리고, 일은 PC가 합니다</h2>
+        <p>연결은 빌드할 때만 잠깐. 폰이 계속 붙어 있을 필요가 없는 구조라 배터리도, 연결 유지 스트레스도 없습니다.</p>
+      </div>
+      <div class="flow">
+        <div class="flow-step"><div class="num">01</div><h3>폰에서 빌드 실행</h3><p>프로젝트와 빌드 종류(디버그·릴리스·AAB)를 고르고 실행을 누릅니다.</p></div>
+        <div class="flow-step"><div class="num">02</div><h3>PC 에이전트가 빌드</h3><p>PC에 상주하는 에이전트가 Gradle 빌드를 돌립니다. 폰 앱을 닫아도 빌드는 계속됩니다.</p></div>
+        <div class="flow-step"><div class="num">03</div><h3>결과물 자동 복사</h3><p>성공하면 APK·AAB와 매핑 파일이 클라우드 동기화 폴더로 자동 복사됩니다.</p></div>
+        <div class="flow-step"><div class="num">04</div><h3>아무 때나 이어보기</h3><p>다시 연결하면 결과물, 진행 로그, APK 목록이 그대로 이어집니다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">WHY REMOTEBUILDER</div>
+        <h2>무선 ADB와 뭐가 다른가요?</h2>
+        <p>무선 ADB로도 설치까지는 됩니다. 차이는 "빌드가 도는 동안 폰이 얼마나 묶여 있느냐"입니다.</p>
+      </div>
+      <div class="compare">
+        <div class="cmp">
+          <h3>무선 ADB 방식</h3>
+          <p class="who">AI에게 시켜 무선으로 설치까지 하는 흐름</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/></svg>Tailscale이 항상 켜져 있어야 합니다</li>
+            <li><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/></svg>무선 디버깅(ADB)도 계속 열어 둬야 합니다</li>
+            <li><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/></svg>연결이 끊기면 빌드·설치 흐름도 함께 멈춥니다</li>
+          </ul>
+        </div>
+        <div class="cmp win">
+          <h3>RemoteBuilder</h3>
+          <p class="who">빌드 지시와 결과 수령을 나눈 흐름</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7" stroke="#1d9e57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>접속은 빌드를 걸 때만 잠깐이면 됩니다</li>
+            <li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7" stroke="#1d9e57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>앱을 닫아도 PC 에이전트가 빌드를 끝냅니다</li>
+            <li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7" stroke="#1d9e57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>결과물은 클라우드 폴더에 자동 복사 — 폰이 붙어 있을 필요가 없습니다</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">FEATURES</div>
+        <h2>빌드 한 번에 딸려오는 것들</h2>
+        <p>단순 실행 버튼이 아닙니다. 백업, 키 관리, 결과물 복사까지 빌드 파이프라인 전체를 폰에서 다룹니다.</p>
+      </div>
+      <div class="feats">
+        <div class="feat">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16M4 12h16M4 19h10" stroke="#1e1f22" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <h3>5개 탭 스튜디오 화면</h3>
+          <p>프로젝트·빌드·파일·APK·접속. PC의 안드로이드 스튜디오를 폰 화면에 맞게 옮긴 다크 스튜디오 UI입니다.</p>
+        </div>
+        <div class="feat">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" stroke="#1e1f22" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <h3>빌드 종류 선택</h3>
+          <p>풀 때마다 디버그·릴리스·AAB·빌드 안 함 중에서 고릅니다. 예전처럼 디버그 고정으로 돌지 않습니다.</p>
+        </div>
+        <div class="feat">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8a8 8 0 0 1 14.5-3M20 16a8 8 0 0 1-14.5 3" stroke="#1e1f22" stroke-width="2" stroke-linecap="round"/><path d="M18.5 2.5v3h-3M5.5 21.5v-3h3" stroke="#1e1f22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>프로젝트 백업</h3>
+          <p>앱에서 프로젝트를 열어 백업하면 백업 폴더에 프로젝트별로 묶어 보관합니다. 버전이 달라도 한 프로젝트로 접어 보여 줍니다.</p>
+        </div>
+        <div class="feat">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="14" r="4.5" stroke="#1e1f22" stroke-width="2"/><path d="M11.2 10.8 20 2m-3.5 3.5 3 3M14 8l2.5 2.5" stroke="#1e1f22" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <h3>키보관함 · 키 복원</h3>
+          <p>서명 키를 키보관함에 등록해 두면 storeFile을 따라가 키 파일까지 함께 등록됩니다. 디버그 키와 보관함 키는 앱에서 복원할 수 있어, 키를 잃어 업데이트가 막히는 일을 막습니다.</p>
+        </div>
+        <div class="feat">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="#1e1f22" stroke-width="2"/></svg></div>
+          <h3>PC 파일 원격 관리</h3>
+          <p>지정한 루트 폴더 안에서 파일 탐색, 복사·붙여넣기, ZIP 풀기가 됩니다. 프로젝트 zip을 올리고 풀어 바로 빌드할 수 있습니다.</p>
+        </div>
+        <div class="feat">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="16" rx="1.5" stroke="#1e1f22" stroke-width="2"/><circle cx="16.5" cy="16.5" r="3.5" stroke="#1e1f22" stroke-width="2"/></svg></div>
+          <h3>폰·워치 결과물 구분</h3>
+          <p>폰과 워치 AAB가 같은 이름으로 겹치지 않게 <span class="mono" style="font-size:.85em">_app_aab</span> · <span class="mono" style="font-size:.85em">_wear_aab</span>로 나눠 올리고, 중간 산출물은 제외합니다.</p>
+        </div>
+      </div>
+
+      <div style="height:34px"></div>
+      <div class="sec-head" style="margin-bottom:18px">
+        <h2 style="font-size:1.3rem">빌드 종류를 골라 보세요</h2>
+      </div>
+      <div class="types" role="group" aria-label="빌드 종류 선택 미리보기">
+        <button type="button" class="on" data-type="debug">디버그</button>
+        <button type="button" data-type="release">릴리스</button>
+        <button type="button" data-type="aab">AAB</button>
+        <button type="button" data-type="none">빌드 안 함</button>
+      </div>
+      <div class="type-desc">
+        <span class="mono" id="typeCmd">gradle assembleDebug</span>
+        <p id="typeText">바로 설치해 확인할 때. 디버그 키로 서명된 APK가 나옵니다.</p>
+      </div>
+
+      <div style="height:44px"></div>
+      <div class="sec-head" style="margin-bottom:20px">
+        <div class="sec-tag">AFTER BUILD</div>
+        <h2 style="font-size:1.3rem">빌드 성공 뒤 자동 정리 — 설계 순서와 현재 상태</h2>
+        <p style="color:var(--ink2);margin-top:8px">아래는 빌드 뒤 정리가 돌도록 설계된 순서입니다. 자동 정리는 에이전트 1.1.24에서 폴더 대조 방식을 넓혀 수정했고, 실제 빌드로 확인 중입니다. 그 전까지 백업은 앱에서 프로젝트를 열어 직접 실행할 수 있습니다.</p>
+      </div>
+      <div class="seq">
+        <div class="seq-step"><h3>프로젝트 백업</h3><p>백업 폴더를 지정해 뒀으면 정리 단계는 프로젝트 백업에서 시작합니다. 앱에서 프로젝트를 열어 직접 백업할 수도 있습니다.</p></div>
+        <div class="seq-step"><h3>결과물 업로드 확인</h3><p>APK·AAB와 매핑 파일이 업로드 폴더에 복사됐는지 확인한 뒤에야 다음으로 넘어갑니다.</p></div>
+        <div class="seq-step"><h3>산출물만 삭제</h3><p>build / .gradle 산출물만 지웁니다. 폴더·소스·목록은 그대로 두고, 인박스 zip은 백업이 있을 때만 지웁니다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONNECT -->
+  <section class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">CONNECTION</div>
+        <h2>집에서도, 밖에서도</h2>
+        <p>폰 앱에는 집 주소와 외부 주소 슬롯이 따로 있어, 장소에 맞는 주소로 바로 붙습니다.</p>
+      </div>
+      <div class="conn-grid">
+        <div class="conn-card">
+          <h3>집 Wi-Fi (LAN)</h3>
+          <p>같은 와이파이에 있으면 PC의 집 주소로 직접 연결합니다. 중간 서버를 거치지 않아 가장 빠릅니다.</p>
+          <div class="addr">예) http://192.168.x.x:8765 — PC 에이전트 웹 UI도 같은 주소로 열립니다</div>
+        </div>
+        <div class="conn-card">
+          <h3>밖에서는 Tailscale</h3>
+          <p>외출 중에는 Tailscale 주소로 연결합니다. 밖에서 빌드 완료를 확인하려면 폰의 Tailscale이 켜져 있어야 알림이 닿습니다.</p>
+          <div class="addr">예) http://100.x.x.x:8765 — Tailscale 가상 IP 주소 사용</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section id="download">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">DOWNLOAD</div>
+        <h2>내려받기 — 구성품과 버전</h2>
+        <p>RemoteBuilder는 폰 앱과 PC 에이전트, 두 조각으로 전달됩니다. PC 에이전트는 단일 exe가 아니라 공식 서명 파이썬 + 에이전트 묶음(zip) 방식이라 SmartScreen 경고 없이 설치됩니다.</p>
+      </div>
+      <div class="dl-grid">
+        <div class="dl-card">
+          <h3>PC 에이전트 묶음</h3>
+          <div class="ver">에이전트 v1.1.24 · Windows</div>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7" stroke="#1d9e57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>에이전트 실행 묶음 (zip) — 파이썬 표준 라이브러리만으로 동작</li>
+            <li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7" stroke="#1d9e57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>사용 설명서 포함 (실행 파일 더블클릭 기준)</li>
+            <li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7" stroke="#1d9e57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>먼저 공식 서명 파이썬 설치가 필요합니다</li>
+          </ul>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+            <a class="btn btn-primary" href="RemoteBuilder_agent.zip" download style="margin-top:0;justify-content:center"><svg viewBox="0 0 24 24" fill="none" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>에이전트 다운로드 (.zip)</a>
+            <a class="btn btn-ghost" href="#setup" style="margin-top:0;justify-content:center">설치 순서 보기</a>
+          </div>
+        </div>
+        <div class="dl-card">
+          <h3>폰 앱</h3>
+          <div class="ver">앱 v1.1.21 · Android</div>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7" stroke="#1d9e57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>프로젝트·빌드·파일·APK·접속 5개 탭 스튜디오 화면</li>
+            <li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7" stroke="#1d9e57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>집 주소(LAN)·외부 주소(Tailscale) 슬롯 분리 저장</li>
+            <li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17.5 19 7" stroke="#1d9e57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>설치 전에 오른쪽 체크리스트를 받아 두면 순서가 헷갈리지 않습니다</li>
+          </ul>
+          <button class="btn btn-primary" type="button" id="dlChecklist">설치 체크리스트 내려받기 (.txt)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETUP : VISUAL GUIDE -->
+  <section id="setup" class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">INSTALL GUIDE · 그림으로 보는 설치</div>
+        <h2>설치 방법 — 처음부터 끝까지 그림으로</h2>
+        <p>순서는 딱 세 덩어리입니다. ① PC 준비(파이썬 + 에이전트) → ② Tailscale로 PC와 폰 잇기 → ③ 폰 앱에 주소·포트·토큰 옮겨 적기. 아래 그림에서 <b>같은 번호·같은 색</b>끼리 짝입니다. 에이전트 화면에서 본 값을 폰 앱의 같은 번호 칸에 넣으면 됩니다.</p>
+      </div>
+
+      <div class="route" aria-label="연결 구조 그림">
+        <div class="route-box"><b>폰 — RemoteBuilder 앱</b><span>접속 탭에 주소·포트·토큰 입력<br>프로젝트·빌드·파일·APK 조작</span></div>
+        <div class="arr">→</div>
+        <div class="route-box"><b>Tailscale / 집 Wi-Fi</b><span>밖에서는 Tailscale (100.x.x.x)<br>집에서는 Wi-Fi (192.168.x.x)</span></div>
+        <div class="arr">→</div>
+        <div class="route-box"><b>PC — 에이전트 :8765</b><span>실행하면 주소·포트·토큰 표시<br>Gradle 빌드를 실제로 돌리는 쪽</span></div>
+      </div>
+
+      <div class="guide">
+
+        <!-- STEP 1 -->
+        <article class="gstep">
+          <div class="gstep-head"><div class="n">1</div><div><h3>PC에 파이썬 먼저 설치하기</h3><p>에이전트는 파이썬으로 돕니다. 단일 exe가 아니라 이 방식이라 SmartScreen 경고가 없습니다.</p></div></div>
+          <div class="gstep-body">
+            <div>
+              <ol class="howto">
+                <li><b>python.org</b>에서 공식 파이썬 설치 파일을 받아 실행합니다.</li>
+                <li>설치 첫 화면 아래쪽 <b>“Add python.exe to PATH”</b>에 꼭 체크하고 Install을 누릅니다. 이걸 빼먹으면 에이전트 실행 파일이 파이썬을 못 찾습니다.</li>
+                <li>설치가 끝나면 따로 할 일은 없습니다. 에이전트는 파이썬 표준 라이브러리만 쓰므로 추가 설치가 없습니다.</li>
+              </ol>
+              <div class="tip"><b>확인법:</b> 명령 프롬프트에서 <span class="mono">python --version</span>을 쳐서 버전이 나오면 준비 끝입니다.</div>
+            </div>
+            <figure class="fig" style="margin:0">
+              <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>Python 설치 첫 화면</span></div>
+              <div class="ts-ui">
+                <div style="font-weight:800;margin-bottom:8px">Install Python</div>
+                <div class="ts-row"><span>☑ Use admin privileges when installing py.exe</span></div>
+                <div class="ts-row active"><span><b>☑ Add python.exe to PATH</b> ← 여기를 꼭 체크</span><span class="ip">중요</span></div>
+                <div class="ts-row"><span style="font-weight:700">Install Now →</span><span>클릭</span></div>
+              </div>
+              <figcaption class="fig-cap">그림 1 — 파이썬 설치 첫 화면. PATH 체크가 유일하게 놓치기 쉬운 부분입니다.</figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <!-- STEP 2 -->
+        <article class="gstep">
+          <div class="gstep-head"><div class="n">2</div><div><h3>Tailscale 설치 — PC와 폰, 같은 계정으로</h3><p>밖에서 집 PC에 닿게 해 주는 가상 네트워크입니다. 집 Wi-Fi만 쓸 거면 건너뛰어도 되지만, 외출 중 빌드가 목적이면 필수입니다.</p></div></div>
+          <div class="gstep-body">
+            <div>
+              <ol class="howto">
+                <li><b>PC:</b> <b>tailscale.com/download</b>에서 Windows용을 받아 설치하고, 작업 표시줄 오른쪽 아래(시스템 트레이)의 Tailscale 아이콘에서 <b>Log in</b>으로 로그인합니다.</li>
+                <li><b>폰:</b> Play 스토어에서 <b>Tailscale</b> 앱을 설치하고, PC와 <b>똑같은 계정</b>으로 로그인한 뒤 연결 스위치를 켭니다. 다른 계정이면 서로 안 보입니다.</li>
+                <li>두 기기가 같은 계정에 들어오면, 서로의 <b>100.x.x.x 주소</b>로 어디서든 닿을 수 있게 됩니다. 공유기 포트포워딩은 필요 없습니다.</li>
+              </ol>
+              <div class="tip warn"><b>주의:</b> 밖에서 빌드 완료 알림을 받으려면 그때 폰의 Tailscale이 <b>켜져</b> 있어야 합니다. 다른 VPN을 쓰면 Tailscale이 끊겼다가 다시 붙을 수 있고, ‘VPN 없이 연결 차단’ 옵션은 켜지 마세요.</div>
+            </div>
+            <figure class="fig" style="margin:0">
+              <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>설치 순서</span></div>
+              <div class="ts-ui">
+                <div class="ts-row"><span><b>PC</b> · tailscale.com/download</span><span>설치 + 로그인</span></div>
+                <div style="text-align:center;color:var(--green-ink);font-weight:800;padding:2px">↓ 같은 계정 ↓</div>
+                <div class="ts-row"><span><b>폰</b> · Play 스토어 “Tailscale”</span><span>설치 + 로그인</span></div>
+                <div style="text-align:center;color:var(--green-ink);font-weight:800;padding:2px">↓ 연결 켜기 ↓</div>
+                <div class="ts-row active"><span><b>연결됨 (Connected)</b></span><span class="ip">100.x.x.x 사용 가능</span></div>
+              </div>
+              <figcaption class="fig-cap">그림 2 — 핵심은 하나, PC와 폰이 같은 Tailscale 계정에 들어가는 것입니다.</figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <!-- STEP 3 -->
+        <article class="gstep">
+          <div class="gstep-head"><div class="n">3</div><div><h3>Tailscale 접속 IP는 어디서 보나요?</h3><p>PC의 Tailscale IP = 폰이 밖에서 접속할 주소입니다. 보는 곳은 두 군데, 어느 쪽이든 같은 숫자입니다.</p></div></div>
+          <div class="gstep-body">
+            <div>
+              <ol class="howto">
+                <li><b>방법 A (PC에서):</b> 시스템 트레이의 Tailscale 아이콘을 클릭하면 맨 위에 <b>내 PC 이름과 100.x.x.x 주소</b>가 보입니다. 그게 이 PC의 Tailscale IP입니다.</li>
+                <li><b>방법 B (폰에서):</b> 폰 Tailscale 앱을 열면 기기 목록에 PC 이름이 뜨고, 그 아래에 <b>100.x.x.x</b>가 적혀 있습니다. 길게 누르면 복사도 됩니다.</li>
+                <li><b>구분법:</b> <b>100.</b>으로 시작하면 Tailscale 주소, <b>192.168.</b>으로 시작하면 집 Wi-Fi 주소입니다. 헷갈리면 시작 숫자만 보세요.</li>
+              </ol>
+              <div class="tip"><b>참고:</b> Tailscale IP는 기기를 지우고 다시 로그인하지 않는 한 바뀌지 않습니다. 한 번 적어 두면 계속 씁니다.</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <figure class="fig" style="margin:0">
+                <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>PC · Tailscale 메뉴</span></div>
+                <div class="ts-ui">
+                  <div style="font-size:.8rem;color:var(--muted);font-weight:700;margin-bottom:7px">이 PC (DESKTOP-…)</div>
+                  <div class="ts-row active"><span><b>DESKTOP-PC</b> · 내 기기</span><span class="ip">100.80.244.12 ← 이 숫자</span></div>
+                  <div class="ts-row"><span>내 폰 (Galaxy)</span><span class="ip">100.80.250.82</span></div>
+                </div>
+                <figcaption class="fig-cap">그림 3-A — PC 트레이 아이콘을 누르면 맨 위가 내 PC의 Tailscale IP (예시 숫자).</figcaption>
+              </figure>
+              <figure class="fig" style="margin:0">
+                <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>폰 · Tailscale 앱 기기 목록</span></div>
+                <div class="ts-ui">
+                  <div class="ts-row"><span><b>이 폰</b> · 연결됨</span><span class="ip">100.80.250.82</span></div>
+                  <div class="ts-row active"><span><b>DESKTOP-PC</b> · PC 쪽</span><span class="ip">100.80.244.12 ← 복사해서 사용</span></div>
+                </div>
+                <figcaption class="fig-cap">그림 3-B — 폰 앱 목록에서 PC 이름 아래 숫자가 같은 주소입니다.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+
+        <!-- STEP 4 -->
+        <article class="gstep">
+          <div class="gstep-head"><div class="n">4</div><div><h3>에이전트 실행 — 주소·포트·토큰이 여기에 다 나옵니다</h3><p>에이전트 zip을 풀고 실행 파일을 더블클릭하면 검은 창(콘솔)에 접속 정보가 찍힙니다. 이 화면이 폰에 옮겨 적을 값들의 원본입니다.</p></div></div>
+          <div class="gstep-body">
+            <div>
+              <ol class="howto">
+                <li>다운로드한 <b>RemoteBuilder_agent.zip</b>을 풀고, 안의 실행 파일을 더블클릭합니다. 창을 닫으면 에이전트도 꺼지니 <b>빌드하는 동안은 열어 둡니다.</b></li>
+                <li>창에 뜨는 <span class="badge">1</span><b>집 Wi-Fi 주소</b>, <span class="badge blue">2</span><b>Tailscale 주소</b>, <span class="badge amber">3</span><b>포트 8765</b>, <span class="badge green">4</span><b>접속 토큰</b>을 확인합니다. 다음 단계 그림과 번호가 같습니다.</li>
+                <li>PC 브라우저에서 <span class="mono">http://localhost:8765</span>를 열면 에이전트 웹 화면이 뜨는 것으로 실행을 확인할 수 있습니다.</li>
+              </ol>
+              <div class="tip warn"><b>토큰은 비밀번호입니다.</b> 남에게 보내거나 화면 캡처에 그대로 올리지 마세요. 토큰이 없으면 폰 앱에서 파일도 빌드도 열리지 않는 구조입니다.</div>
+            </div>
+            <figure class="fig" style="margin:0">
+              <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>PC 에이전트 실행 화면 (예시)</span></div>
+              <pre class="console">RemoteBuilder Agent <span class="g">v1.1.24</span> 시작됨
+<span class="d">--------------------------------</span>
+<span class="hl-line"><span class="badge">1</span> 집 Wi-Fi   : http://192.168.50.181:8765</span>
+<span class="hl-line"><span class="badge" style="background:#2f7bff">2</span> Tailscale  : http://100.80.244.12:8765</span>
+<span class="hl-line"><span class="badge" style="background:#b7791f">3</span> 포트       : 8765</span>
+<span class="hl-line"><span class="badge" style="background:#1d9e57">4</span> 접속 토큰  : rb-••••••••••••  (창에 전체 표시)</span>
+<span class="d">[agent]</span> 대기 중… 폰에서 접속하세요</pre>
+              <figcaption class="fig-cap">그림 4 — 에이전트 콘솔. ①②는 주소, ③은 포트, ④는 토큰. IP·토큰은 본인 화면의 실제 값으로 보세요 (위 숫자는 예시).</figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <!-- STEP 5 -->
+        <article class="gstep">
+          <div class="gstep-head"><div class="n">5</div><div><h3>폰 앱 ‘접속’ 탭에 옮겨 적기 — 어디에 뭘 넣나요</h3><p>폰 앱 맨 오른쪽 <b>접속</b> 탭을 엽니다. 주소 슬롯이 두 개(집 / 외부)라서, 그림 4의 값을 슬롯별로 나눠 넣는 게 전부입니다.</p></div></div>
+          <div class="gstep-body">
+            <div>
+              <ol class="howto">
+                <li><b>집 Wi-Fi 슬롯:</b> 주소 칸에 <span class="badge">1</span>의 <b>192.168.x.x</b>, 포트 칸에 <span class="badge amber">3</span> <b>8765</b>, 토큰 칸에 <span class="badge green">4</span> 토큰 전체를 붙여넣습니다.</li>
+                <li><b>외부(Tailscale) 슬롯:</b> 주소 칸만 <span class="badge blue">2</span>의 <b>100.x.x.x</b>로 바꾸고, 포트·토큰은 똑같이 넣습니다. 포트와 토큰은 두 슬롯이 공통입니다.</li>
+                <li>저장 후 <b>연결 테스트</b>를 눌러 상단이 <b>● 연결됨</b>으로 바뀌면 성공입니다. 집에서는 집 슬롯, 밖에서는 외부 슬롯으로 전환해 씁니다.</li>
+                <li>주소를 적을 때 <span class="mono">http://</span>와 뒤의 <span class="mono">:8765</span>는 앱이 붙여 주므로, <b>숫자 IP만</b> 넣으면 됩니다. 칸이 나뉘어 있으면 그대로, 한 칸이면 <span class="mono">100.80.244.12:8765</span>처럼 붙여 넣습니다.</li>
+              </ol>
+            </div>
+            <figure class="fig" style="margin:0">
+              <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>폰 앱 · 접속 탭 (외부 슬롯 예시)</span></div>
+              <div class="phone-ui">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px"><b>리모트빌더 · 접속</b><span style="color:var(--green-ink);font-weight:800;font-size:.85rem">● 연결됨</span></div>
+                <div class="slot-tabs"><span>집 Wi-Fi</span><span class="on">외부 · Tailscale</span></div>
+                <div class="field focus"><label><span class="badge" style="background:#2f7bff">2</span> 주소 (IP) — 그림 4의 ②</label><div class="input">100.80.244.12</div></div>
+                <div class="field"><label><span class="badge" style="background:#b7791f">3</span> 포트 — 그림 4의 ③</label><div class="input">8765</div></div>
+                <div class="field"><label><span class="badge" style="background:#1d9e57">4</span> 접속 토큰 — 그림 4의 ④</label><div class="input">rb-•••••••••••• (전체 붙여넣기)</div></div>
+                <div style="background:var(--dark);color:#fff;text-align:center;padding:11px;border-radius:9px;font-weight:800;font-size:.9rem">연결 테스트 · 저장</div>
+              </div>
+              <figcaption class="fig-cap">그림 5 — 폰 앱 접속 탭. 집 슬롯은 주소만 ①(192.168.x.x)로 다르고 나머지는 같습니다.</figcaption>
+            </figure>
+          </div>
+          <div style="padding:0 22px 22px">
+            <div class="fig">
+              <table class="map-table">
+                <thead><tr><th>에이전트 화면 (그림 4)</th><th>→</th><th>폰 앱 입력 칸 (그림 5)</th><th>비고</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="badge">1</span> 집 Wi-Fi 주소 <span class="mono">192.168.x.x</span></td><td>→</td><td><b>집 Wi-Fi 슬롯</b>의 주소 칸</td><td>집에서만 통하는 주소</td></tr>
+                  <tr><td><span class="badge" style="background:#2f7bff">2</span> Tailscale 주소 <span class="mono">100.x.x.x</span></td><td>→</td><td><b>외부 슬롯</b>의 주소 칸</td><td>그림 3에서 본 숫자와 같아야 함</td></tr>
+                  <tr><td><span class="badge" style="background:#b7791f">3</span> 포트 <span class="mono">8765</span></td><td>→</td><td>두 슬롯 모두 <b>포트 칸</b></td><td>기본값 그대로</td></tr>
+                  <tr><td><span class="badge" style="background:#1d9e57">4</span> 접속 토큰</td><td>→</td><td>두 슬롯 모두 <b>토큰 칸</b></td><td>빈칸·오타 없이 전체 복사</td></tr>
+                </tbody>
+              </table>
+              <div class="fig-cap">대조표 — 연결이 안 되면 대부분 ② 주소 오타나 ④ 토큰 빈칸입니다. 이 표 순서대로만 다시 확인하세요.</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- STEP 6 -->
+        <article class="gstep">
+          <div class="gstep-head"><div class="n">6</div><div><h3>폴더 지정하고 첫 빌드 걸기</h3><p>연결이 되면 마지막으로 폴더 세 개만 정합니다. 이후엔 프로젝트를 올려 빌드하면 됩니다.</p></div></div>
+          <div class="gstep-body">
+            <div>
+              <ol class="howto">
+                <li><b>루트 폴더:</b> 폰에서 탐색·작업할 PC 폴더의 기준점입니다. 이 폴더 밖은 앱이 건드리지 않습니다.</li>
+                <li><b>업로드 폴더:</b> 빌드 결과물(APK·AAB·매핑)이 자동 복사될 곳. 클라우드 동기화 폴더로 해 두면 폰에서 바로 받을 수 있습니다. <span class="mono" style="font-size:.85em">예) H:\내 드라이브\build apk</span></li>
+                <li><b>백업 폴더:</b> 프로젝트 백업과 서명 키 백업이 프로젝트별로 쌓이는 곳. <span class="mono" style="font-size:.85em">예) H:\내 드라이브\build backup</span></li>
+                <li><b>첫 빌드:</b> 프로젝트 zip을 올려 풀고 → 빌드 종류(디버그/릴리스/AAB/빌드 안 함)를 고르고 → 실행. 앱을 닫아도 PC에서 계속 돌고, 끝나면 결과물이 업로드 폴더와 APK 탭에 나타납니다.</li>
+              </ol>
+            </div>
+            <figure class="fig" style="margin:0">
+              <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>설정 체크 — 긴 빌드 전</span></div>
+              <div class="ts-ui">
+                <div class="ts-row"><span>PC 전원</span><b>켜 둠 · 절전 ‘없음’</b></div>
+                <div class="ts-row"><span>에이전트 창</span><b>열어 둠 (화면 꺼짐은 OK)</b></div>
+                <div class="ts-row"><span>잠금 화면</span><b>괜찮음 — 단, 절전 타이머는 잠겨도 동작할 수 있음</b></div>
+                <div class="ts-row"><span>폰 Tailscale</span><b>밖에서 알림 받으려면 켜 둠</b></div>
+                <div class="ts-row active"><span><b>연결 상태</b></span><span class="ip">● 연결됨 → 빌드 시작 가능</span></div>
+              </div>
+              <figcaption class="fig-cap">그림 6 — 긴 빌드를 걸어 두고 자리를 비울 때의 최종 체크입니다.</figcaption>
+            </figure>
+          </div>
+        </article>
+
+      </div>
+
+      <div style="margin-top:18px" class="check">
+        <h3>연결이 안 될 때 — 순서대로 확인</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="#b7791f" stroke-width="2"/><path d="m8.5 12.5 2.5 2.5 5-5.5" stroke="#b7791f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>밖에서 안 붙으면:</b> 폰 Tailscale이 켜져 있는지, PC와 같은 계정인지 먼저 보세요. 그다음 외부 슬롯 주소가 100.x.x.x가 맞는지 확인합니다.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="#b7791f" stroke-width="2"/><path d="m8.5 12.5 2.5 2.5 5-5.5" stroke="#b7791f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>집에서도 안 붙으면:</b> 에이전트 창이 열려 있는지, PC가 절전으로 자지 않았는지 확인하세요. 창이 닫히면 에이전트도 꺼진 상태입니다.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="#b7791f" stroke-width="2"/><path d="m8.5 12.5 2.5 2.5 5-5.5" stroke="#b7791f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>인증 오류가 뜨면:</b> 토큰 칸에 앞뒤 공백 없이 전체가 들어갔는지 보세요. 에이전트를 재실행해 토큰이 바뀌었으면 새 토큰으로 다시 넣어야 합니다.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- USAGE : VISUAL GUIDE -->
+  <section id="usage">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">HOW TO USE · 그림으로 보는 사용법</div>
+        <h2>사용법 — zip 올리기부터 APK 받기까지</h2>
+        <p>연결이 끝난 뒤 일상적인 사용은 세 탭만 오가면 됩니다. <b>파일 탭</b>에서 프로젝트를 풀고, <b>빌드 탭</b>에서 실행하고, <b>APK 탭</b>에서 결과를 받습니다. 아래 그림은 실제 앱 화면을 본뜬 예시로, 프로젝트 이름은 NotiPop 기준입니다.</p>
+      </div>
+
+      <div class="route" aria-label="사용 흐름 그림">
+        <div class="route-box"><b>파일 탭 — zip 풀기</b><span>프로젝트 zip을 올리고 풀면서<br>빌드 종류까지 한 번에 선택</span></div>
+        <div class="arr">→</div>
+        <div class="route-box"><b>빌드 탭 — 실행 · 로그</b><span>실행을 누르면 PC가 빌드<br>앱을 닫아도 끝까지 진행</span></div>
+        <div class="arr">→</div>
+        <div class="route-box"><b>APK 탭 — 결과 받기</b><span>성공하면 결과물이 자동 복사<br>폰·워치 파일이 이름으로 구분</span></div>
+      </div>
+
+      <div class="guide">
+
+        <!-- USE 1 -->
+        <article class="gstep">
+          <div class="gstep-head"><div class="n">1</div><div><h3>프로젝트 zip 올리고 풀기 — 파일 탭</h3><p>빌드할 프로젝트는 zip으로 PC에 올리는 것부터 시작합니다. 푸는 순간 빌드 종류까지 같이 정합니다.</p></div></div>
+          <div class="gstep-body">
+            <div>
+              <ol class="howto">
+                <li><b>파일</b> 탭에서 PC의 루트 폴더로 이동해 프로젝트 zip(예: <span class="mono" style="font-size:.88em">NotiPop_v1_7_109.zip</span>)을 올립니다. 폰에 있는 zip을 그대로 보내도 됩니다.</li>
+                <li>zip을 눌러 <b>풀기</b>를 실행하면, 풀면서 <b>빌드 종류</b>를 고르는 화면이 나옵니다 — 디버그 · 릴리스 · AAB · 빌드 안 함. 여기서 고른 대로 풀자마자 빌드까지 이어집니다.</li>
+                <li>지금은 풀기만 하고 빌드는 나중에 하고 싶으면 <b>빌드 안 함</b>을 고르세요. 프로젝트 폴더만 PC에 준비됩니다.</li>
+                <li>자주 여는 폴더는 길게 눌러 <b>즐겨찾기</b>에 등록해 두면, 상단의 ‘즐겨찾기 (N)’ 버튼으로 바로 이동합니다.</li>
+              </ol>
+              <div class="tip"><b>포인트:</b> 예전에는 풀면 무조건 디버그로 빌드됐지만, 지금은 풀 때마다 종류를 고릅니다. 스토어에 올릴 거면 처음부터 <b>AAB</b>를 고르세요.</div>
+            </div>
+            <figure class="fig" style="margin:0">
+              <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>폰 앱 · 파일 탭 → 풀기</span></div>
+              <div class="phone-ui">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px"><b>리모트빌더 · 파일</b><span style="color:var(--green-ink);font-weight:800;font-size:.85rem">● 연결됨</span></div>
+                <div class="ts-row active"><span><b>NotiPop_v1_7_109.zip</b><br><span style="font-size:.78rem;color:var(--muted)">프로젝트 원본 zip</span></span><span class="ip">풀기</span></div>
+                <div class="ts-row"><span><b>RemoteBuilder_v1_1_21.zip</b><br><span style="font-size:.78rem;color:var(--muted)">프로젝트 원본 zip</span></span><span class="ip">풀기</span></div>
+                <div class="use-dialog">
+                  <div class="ttl">풀면서 빌드 종류 선택</div>
+                  <div class="ts-row"><span>○ 디버그</span><span>assembleDebug</span></div>
+                  <div class="ts-row"><span>○ 릴리스</span><span>assembleRelease</span></div>
+                  <div class="ts-row active"><span><b>● AAB</b></span><span class="ip">bundleRelease</span></div>
+                  <div class="ts-row" style="margin-bottom:0"><span>○ 빌드 안 함</span><span>풀기만</span></div>
+                </div>
+              </div>
+              <figcaption class="fig-cap">사용법 그림 1 — zip을 풀 때 빌드 종류를 함께 고릅니다. 고른 종류로 곧바로 빌드가 시작됩니다.</figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <!-- USE 2 -->
+        <article class="gstep">
+          <div class="gstep-head"><div class="n">2</div><div><h3>빌드 종류 고르고 실행 — 빌드 탭</h3><p>이미 풀어 둔 프로젝트는 빌드 탭에서 바로 다시 빌드할 수 있습니다. 프로젝트와 종류만 고르면 됩니다.</p></div></div>
+          <div class="gstep-body">
+            <div>
+              <ol class="howto">
+                <li><b>빌드</b> 탭 상단의 <b>프로젝트 선택</b>을 눌러 빌드할 프로젝트를 고릅니다.</li>
+                <li>오른쪽 칩에서 빌드 종류를 고릅니다 — 바로 설치해 확인할 땐 <b>디버그</b>, 배포용 APK는 <b>릴리스</b>, Play 스토어 업로드용은 <b>AAB</b>.</li>
+                <li><b>▶ 실행</b>을 누르면 PC 에이전트가 Gradle 빌드를 시작합니다. 잘못 걸었으면 <b>중지</b>로 멈출 수 있습니다.</li>
+              </ol>
+              <div class="tip"><b>화면 문구 그대로:</b> “빌드는 PC에서 돌아요. 폰 화면을 꺼거나 앱을 닫아도 계속돼요.” 실행만 눌러 두면 폰은 자유입니다.</div>
+            </div>
+            <figure class="fig" style="margin:0">
+              <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>폰 앱 · 빌드 탭</span></div>
+              <div class="phone-ui">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px"><b>리모트빌더 · 빌드</b><span style="color:var(--green-ink);font-weight:800;font-size:.85rem">● 연결됨</span></div>
+                <div class="ts-row active"><span><b>프로젝트 선택</b> · NotiPop</span><span class="ip">변경</span></div>
+                <div class="use-chips"><span>디버그</span><span>릴리스</span><span class="on">AAB</span></div>
+                <div class="use-actions"><span class="run">▶ 실행</span><span class="stop">중지</span></div>
+                <div class="use-note">빌드는 PC에서 돌아요. 폰 화면을 꺼거나 앱을 닫아도 계속돼요.<br>밖에 있을 때 완료 알림은 Tailscale이 켜져 있어야 와요.</div>
+              </div>
+              <figcaption class="fig-cap">사용법 그림 2 — 빌드 탭 상단. 프로젝트 → 종류 → 실행, 세 번의 탭으로 끝납니다.</figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <!-- USE 3 -->
+        <article class="gstep">
+          <div class="gstep-head"><div class="n">3</div><div><h3>빌드 도는 동안 — 로그로 진행 보기</h3><p>빌드가 시작되면 같은 화면 아래에 로그가 실시간으로 흐릅니다. 끝까지 폰을 붙들고 있을 필요는 없습니다.</p></div></div>
+          <div class="gstep-body">
+            <div>
+              <ol class="howto">
+                <li>로그에는 Gradle 태스크가 한 줄씩 쌓입니다. 어느 단계에서 오래 걸리는지, 어디서 멈췄는지가 그대로 보입니다.</li>
+                <li>긴 빌드면 <b>앱을 닫고 나가도 됩니다.</b> 빌드는 PC 에이전트에서 계속 돌고, 나중에 다시 연결하면 진행 로그와 결과가 이어서 보입니다.</li>
+                <li>밖에서 완료 알림을 받으려면 폰의 <b>Tailscale을 켜 둔</b> 상태여야 합니다. 꺼져 있으면 알림이 닿지 않으니, 결과는 다시 연결해서 확인하세요.</li>
+              </ol>
+              <div class="tip warn"><b>PC 쪽 조건:</b> 빌드 중 PC가 절전으로 잠들면 빌드도 멈춥니다. 긴 빌드를 걸 땐 PC 전원을 켜 두고 절전을 ‘없음’으로, 에이전트 창은 열어 두세요. 화면이 꺼지는 건 괜찮습니다.</div>
+            </div>
+            <figure class="fig" style="margin:0">
+              <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>폰 앱 · 빌드 중 로그</span></div>
+              <div class="phone-ui">
+                <div style="display:flex;justify-content:space-between;align-items:center"><b>빌드 중…</b><span style="font-size:.84rem;color:var(--muted)">NotiPop · AAB</span></div>
+                <div class="use-progress"><i></i></div>
+                <div class="log">&gt; Task :app:mergeReleaseResources<br>&gt; Task :app:compileReleaseKotlin<br>&gt; Task :wear:bundleReleaseAab<br><span class="d">[agent]</span> 빌드 진행 중 — 폰을 닫아도 계속됩니다</div>
+                <div class="use-note">다시 연결하면 이 로그가 그대로 이어서 보입니다.</div>
+              </div>
+              <figcaption class="fig-cap">사용법 그림 3 — 빌드 중 화면. 로그와 진행 상태는 재연결해도 이어집니다.</figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <!-- USE 4 -->
+        <article class="gstep">
+          <div class="gstep-head"><div class="n">4</div><div><h3>빌드 성공 — 로그의 [agent] 줄 읽는 법</h3><p>끝나면 화면 맨 위에 결과가 뜨고, 로그 끝부분의 [agent] 줄이 “결과물이 어디로 갔는지”를 알려 줍니다.</p></div></div>
+          <div class="gstep-body">
+            <div>
+              <ol class="howto">
+                <li>상단에 <b>빌드 성공</b>(또는 실패)이 표시됩니다. 성공이면 결과물 복사 내역이 로그에 이어서 찍힙니다.</li>
+                <li><b>“결과물을 업로드 폴더에 복사했어요”</b> 줄에서 파일명을 확인하세요. AAB는 폰용 <span class="mono" style="font-size:.88em">_app_aab</span>, 워치용 <span class="mono" style="font-size:.88em">_wear_aab</span>로 나뉘어 올라가고, 매핑 파일도 함께 복사됩니다.</li>
+                <li>설계된 자동 정리는 <b>프로젝트 백업 → 결과물 업로드 확인 → 산출물 삭제</b> 순서로 돕니다. 정리 단계가 건너뛰어졌으면 그 사유도 [agent] 줄로 로그에 남습니다.</li>
+                <li><b>실패했을 때:</b> 결과 옆 <b>에러만</b>을 켜면 오류 줄만 추려 볼 수 있고, <b>복사</b> 버튼으로 로그를 통째로 복사해 원인을 찾을 수 있습니다.</li>
+              </ol>
+            </div>
+            <figure class="fig" style="margin:0">
+              <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>폰 앱 · 빌드 성공 로그</span></div>
+              <div class="phone-ui">
+                <div class="use-ok"><span>✓</span> 빌드 성공 <span style="margin-left:auto;font-size:.8rem;font-weight:700">에러만 □ · 복사</span></div>
+                <div class="log"><span class="d">[agent]</span> 결과물을 업로드 폴더에 복사했어요:<br>NotiPop/NotiPop_1.7.109_wear_aab.aab<br><span class="d">[agent]</span> 매핑 파일도 복사했어요:<br>NotiPop_1.7.109_wear_aab_mapping.txt<br><span class="d">[agent]</span> 결과물을 업로드 폴더에 복사했어요:<br>NotiPop/NotiPop_1.7.109_app_aab.aab</div>
+                <div class="use-note">파일명에 <b>_app</b>이 붙으면 폰용, <b>_wear</b>가 붙으면 워치용입니다.</div>
+              </div>
+              <figcaption class="fig-cap">사용법 그림 4 — 성공 로그 끝부분. 복사된 파일명과 폴더가 그대로 찍힙니다.</figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <!-- USE 5 -->
+        <article class="gstep">
+          <div class="gstep-head"><div class="n">5</div><div><h3>결과 받기 — APK 탭에서 내려받기</h3><p>결과물은 두 군데서 받을 수 있습니다. 앱의 APK 탭에서 바로 내려받거나, 자동 복사된 클라우드 폴더에서 꺼내면 됩니다.</p></div></div>
+          <div class="gstep-body">
+            <div>
+              <ol class="howto">
+                <li><b>APK</b> 탭을 열면 PC에 쌓인 결과물 목록이 보입니다. 받을 파일을 눌러 <b>다운로드</b>하면 폰으로 내려받아집니다.</li>
+                <li><b>APK</b>는 내려받아 바로 설치해 확인할 수 있고, <b>AAB</b>는 폰에 설치하는 파일이 아니라 Play Console에 올리는 파일입니다. 목록에서 이름으로 구분하세요.</li>
+                <li>클라우드 동기화 폴더를 업로드 폴더로 지정해 뒀다면, 같은 파일이 그 폴더의 <b>프로젝트별 하위 폴더</b>에도 들어 있습니다. PC에서 바로 꺼내 써도 됩니다.</li>
+              </ol>
+              <div class="tip"><b>헷갈릴 때:</b> 폰에 깔아 볼 건 디버그 APK, 스토어에 올릴 건 <span class="mono" style="font-size:.88em">_app_aab.aab</span>, 워치 앱까지 있는 프로젝트는 <span class="mono" style="font-size:.88em">_wear_aab.aab</span>도 함께 올립니다.</div>
+            </div>
+            <figure class="fig" style="margin:0">
+              <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>폰 앱 · APK 탭</span></div>
+              <div class="phone-ui">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px"><b>리모트빌더 · APK</b><span style="color:var(--green-ink);font-weight:800;font-size:.85rem">● 연결됨</span></div>
+                <div class="ts-row active"><span><b>NotiPop_1.7.109_app_aab.aab</b><br><span style="font-size:.78rem;color:var(--muted)">폰용 AAB · Play 업로드용</span></span><span class="ip">다운로드</span></div>
+                <div class="ts-row"><span><b>NotiPop_1.7.109_wear_aab.aab</b><br><span style="font-size:.78rem;color:var(--muted)">워치용 AAB · Play 업로드용</span></span><span class="ip">다운로드</span></div>
+                <div class="ts-row" style="margin-bottom:0"><span><b>app-debug.apk</b><br><span style="font-size:.78rem;color:var(--muted)">디버그 APK · 바로 설치 가능</span></span><span class="ip">다운로드</span></div>
+              </div>
+              <figcaption class="fig-cap">사용법 그림 5 — APK 탭의 결과물 목록. 폰용·워치용이 이름으로 갈립니다.</figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <!-- USE 6 -->
+        <article class="gstep">
+          <div class="gstep-head"><div class="n">6</div><div><h3>백업 · 복원 · 키 백업 — 프로젝트 탭과 접속 탭</h3><p>빌드만큼 자주 쓰는 게 백업입니다. 프로젝트·버전·서명 키가 어디에 쌓이고 어떻게 되돌리는지 그림으로 정리했습니다.</p></div></div>
+          <div class="gstep-body">
+            <div>
+              <ol class="howto">
+                <li><b>백업하기:</b> 앱에서 프로젝트를 열어 백업 버튼을 누르면, 백업 폴더에 <b>프로젝트별 폴더</b>로 zip이 쌓이고 서명 키 백업도 함께 만들어집니다.</li>
+                <li><b>목록 보기:</b> 백업 목록은 버전이 달라도 <b>프로젝트 하나로 묶어</b> 보여 줍니다. ‘백업 N개’로 접혀 있으니 펼치면 버전별 zip이 나옵니다.</li>
+                <li><b>복원하기:</b> 되돌릴 버전 옆의 <b>복원</b>을 누르면 그 시점의 프로젝트로 돌아갑니다.</li>
+                <li><b>키 백업 위치:</b> 서명 키는 백업 폴더 아래 <b>프로젝트 폴더 안의 keys</b>(예: <span class="mono" style="font-size:.88em">build backup/NotiPop/keys</span>)에 저장되고, <b>접속</b> 탭의 키 백업 목록에서 확인·복원합니다. 프로젝트 원본 zip이 쌓이는 폴더와는 다른 곳이니 헷갈리지 마세요.</li>
+              </ol>
+              <div class="tip"><b>왜 중요하나요:</b> 서명 키를 잃으면 같은 앱으로 업데이트를 올릴 수 없습니다. 새 프로젝트를 시작하면 키부터 키보관함에 등록하고 백업해 두세요.</div>
+            </div>
+            <figure class="fig" style="margin:0">
+              <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>폰 앱 · 백업 목록 (프로젝트별 묶음)</span></div>
+              <div class="phone-ui">
+                <div class="ts-row active"><span><b>RemoteBuilder</b><br><span style="font-size:.78rem;color:var(--muted)">백업 3개 · v1.1.18–20 하나로 묶음</span></span><span class="ip">펼치기</span></div>
+                <div class="ts-row"><span><b>NotiPop</b><br><span style="font-size:.78rem;color:var(--muted)">백업 1개 · NotiPop_v1_7_109.zip</span></span><span class="ip">복원</span></div>
+                <div class="ts-row"><span><b>GameRemote</b><br><span style="font-size:.78rem;color:var(--muted)">백업 1개 · v1.1.15</span></span><span class="ip">펼치기</span></div>
+                <div class="use-dialog">
+                  <div class="ttl">접속 탭 · 키 백업 목록</div>
+                  <div class="ts-row" style="margin-bottom:0"><span><b>NotiPop keys</b><br><span style="font-size:.78rem;color:var(--muted)">build backup/NotiPop/keys</span></span><span class="ip">복원</span></div>
+                </div>
+              </div>
+              <figcaption class="fig-cap">사용법 그림 6 — 백업은 프로젝트 단위로 접어 보여 주고, 키 백업은 프로젝트 폴더 안 keys에 따로 쌓입니다.</figcaption>
+            </figure>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SECURITY -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">PRIVACY &amp; SECURITY</div>
+        <h2>내 PC와 내 폰 사이에서만 돕니다</h2>
+        <p>별도 서버가 없습니다. 소스와 서명 키는 사용자의 PC와 사용자가 지정한 폴더를 벗어나지 않습니다.</p>
+      </div>
+      <div class="sec-grid">
+        <div class="sec-item">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="#1d9e57" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#1d9e57" stroke-width="2"/></svg>
+          <div><h3>토큰 인증</h3><p>에이전트의 모든 요청은 접속 토큰을 확인합니다. 토큰이 없으면 파일도 빌드도 열리지 않습니다.</p></div>
+        </div>
+        <div class="sec-item">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="#1d9e57" stroke-width="2"/></svg>
+          <div><h3>루트 폴더 제한</h3><p>파일 API는 지정한 루트 폴더 안만 다룹니다. PC 전체가 열리는 구조가 아닙니다.</p></div>
+        </div>
+        <div class="sec-item">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="#1d9e57" stroke-width="2"/><path d="M5.5 5.5l13 13" stroke="#1d9e57" stroke-width="2" stroke-linecap="round"/></svg>
+          <div><h3>운영 서버 없음</h3><p>연결은 집 LAN 또는 본인의 Tailscale 망으로 직접 이뤄집니다. 중계 서버에 소스나 키가 올라가지 않습니다.</p></div>
+        </div>
+        <div class="sec-item">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="14" r="4.5" stroke="#1d9e57" stroke-width="2"/><path d="M11.2 10.8 20 2m-3.5 3.5 3 3" stroke="#1d9e57" stroke-width="2" stroke-linecap="round"/></svg>
+          <div><h3>키는 지정한 백업 폴더에만</h3><p>키보관함 백업은 사용자가 정한 백업 폴더(예: 클라우드 동기화 폴더)에만 저장됩니다.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">FAQ</div>
+        <h2>자주 묻는 것</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>빌드 중에 폰 앱을 닫으면 어떻게 되나요?</summary>
+          <div class="a"><p>빌드는 PC 에이전트에서 돌아가므로 계속됩니다. 폰 화면을 끄거나 앱을 닫아도 됩니다. 다시 연결하면 결과, APK, 진행 로그가 이어서 보입니다.</p></div>
+        </details>
+        <details>
+          <summary>밖에서도 빌드를 걸 수 있나요?</summary>
+          <div class="a"><p>됩니다. Tailscale 주소로 연결하면 외출 중에도 빌드를 걸고 결과를 확인할 수 있습니다. 단, 밖에서 완료 알림을 받으려면 폰의 Tailscale이 켜져 있어야 합니다. 꺼져 있으면 알림이 닿지 않습니다.</p></div>
+        </details>
+        <details>
+          <summary>라즈베리파이 같은 작은 PC로도 되나요?</summary>
+          <div class="a"><p>에이전트 자체는 가볍지만, 실제 일은 Gradle 빌드입니다. 안드로이드 빌드를 돌릴 사양과 메모리가 필요하므로 일반 Windows PC를 권장합니다.</p></div>
+        </details>
+        <details>
+          <summary>서명 키를 잃어버리면 어떻게 되나요?</summary>
+          <div class="a"><p>그래서 키보관함이 있습니다. 서명 키를 보관함에 등록해 백업해 두면, 앱에서 디버그 키와 함께 복원할 수 있습니다. 프로젝트를 열 때 백업 버튼을 누르면 프로젝트 백업과 함께 키 백업 폴더도 만들어집니다.</p></div>
+        </details>
+        <details>
+          <summary>PC 웹 화면만으로도 쓸 수 있나요?</summary>
+          <div class="a"><p>에이전트는 <span class="mono" style="font-size:.88em">:8765</span> 웹 UI를 함께 제공합니다. 같은 주소로 브라우저에서 열어 빌드 상태와 APK 목록을 볼 수 있습니다.</p></div>
+        </details>
+        <details>
+          <summary>결과물은 어디서 받나요?</summary>
+          <div class="a"><p>앱의 APK 탭에서 바로 내려받거나, 빌드 성공 시 자동으로 복사되는 클라우드 동기화 폴더에서 받을 수 있습니다. 폰·워치 결과물은 이름으로 구분돼 올라갑니다.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div style="font-weight:800;margin-bottom:4px">RemoteBuilder</div>
+      <div class="small">폰에서 여는 PC 원격 빌드 — 빌드는 PC에서, 결과는 어디서든.</div>
+    </div>
+    <div class="ver">앱 v1.1.21 · PC 에이전트 v1.1.24</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Phone mockup tabs
+  var tabBtns = document.querySelectorAll('.phone-tabs button');
+  var panes = document.querySelectorAll('.mock-pane');
+  tabBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tabBtns.forEach(function(b){ b.classList.remove('on'); });
+      btn.classList.add('on');
+      var key = btn.getAttribute('data-tab');
+      panes.forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-pane') === key); });
+    });
+  });
+
+  // Build type selector
+  var types = {
+    debug:   { cmd: 'gradle assembleDebug',   text: '바로 설치해 확인할 때. 디버그 키로 서명된 APK가 나옵니다.' },
+    release: { cmd: 'gradle assembleRelease', text: '배포용 APK를 만들 때. 프로젝트의 서명 설정으로 서명됩니다.' },
+    aab:     { cmd: 'gradle bundleRelease',   text: 'Play 스토어 업로드용 AAB를 만들 때. 폰용과 워치용이 이름으로 나뉘어 올라갑니다.' },
+    none:    { cmd: '빌드 없이 풀기만',        text: 'zip만 풀어 두고 빌드는 나중에. 프로젝트 정리와 백업 확인용으로도 씁니다.' }
+  };
+  // Install checklist download (generated in the browser)
+  var dlBtn = document.getElementById('dlChecklist');
+  if (dlBtn) {
+    dlBtn.addEventListener('click', function(){
+      var lines = [
+        'RemoteBuilder 설치 체크리스트',
+        '앱 v1.1.21 · PC 에이전트 v1.1.24',
+        '',
+        '[PC 준비]',
+        '1. 공식 서명 파이썬 설치 (설치 시 Add python.exe to PATH 체크)',
+        '2. Tailscale 설치 (PC) — tailscale.com/download, 로그인',
+        '3. 에이전트 묶음(zip) 풀고 실행 — 콘솔에서 주소 2개·포트 8765·토큰 확인',
+        '4. 긴 빌드 대비: PC 전원 켜 두기, 절전 모드 없음, 에이전트 창 열어 두기',
+        '   (화면 꺼짐은 괜찮음. 잠금 상태에서도 절전 타이머가 동작할 수 있음)',
+        '',
+        '[Tailscale IP 확인]',
+        '5. PC 트레이 Tailscale 아이콘 클릭 → 내 PC 이름 아래 100.x.x.x 확인',
+        '   또는 폰 Tailscale 앱 기기 목록에서 PC 이름 아래 숫자 확인',
+        '   (100.으로 시작 = Tailscale, 192.168.로 시작 = 집 Wi-Fi)',
+        '',
+        '[폰 앱 설정]',
+        '6. Tailscale 앱 설치 (폰) — PC와 같은 계정 로그인, 연결 켜기',
+        '7. 접속 탭 > 집 슬롯: 주소=192.168.x.x, 포트=8765, 토큰=에이전트 토큰',
+        '8. 접속 탭 > 외부 슬롯: 주소=100.x.x.x, 포트=8765, 토큰=동일',
+        '9. 연결 테스트로 ● 연결됨 확인 후 루트·업로드·백업 폴더 지정',
+        '',
+        '[첫 빌드]',
+        '10. 프로젝트 zip 올리고 풀기',
+        '11. 빌드 종류 선택 (디버그 / 릴리스 / AAB / 빌드 안 함) 후 실행',
+        '12. 앱을 닫아도 빌드는 PC에서 계속됨 — 결과물은 APK 탭과 클라우드 폴더에서 확인',
+        '13. 밖에서 완료 알림을 받으려면 폰의 Tailscale 켜 두기'
+      ];
+      var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'RemoteBuilder_Setup_Checklist.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    });
+  }
+
+  var typeBtns = document.querySelectorAll('.types button');
+  var cmdEl = document.getElementById('typeCmd');
+  var textEl = document.getElementById('typeText');
+  typeBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      typeBtns.forEach(function(b){ b.classList.remove('on'); });
+      btn.classList.add('on');
+      var t = types[btn.getAttribute('data-type')];
+      if (t) { cmdEl.textContent = t.cmd; textEl.textContent = t.text; }
+    });
+  });
+})();
+</script>
+</body>
+</html>
