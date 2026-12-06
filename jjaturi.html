@@ -1778,6 +1778,12 @@
             var rest = c - f;
             if (rest < 0) rest = 0;
             var parts = [];
+            if (i === 5) {
+              // 주간건은 "던"으로 세지 않고 "주간건 N건"으로 쓴다
+              parts.push(c + "건");
+              rows.push({ label: "주간건", content: parts.join(" ") });
+              continue;
+            }
             if (f > 0) parts.push("신선 " + f + "건");
             if (rest > 0) parts.push("던 " + rest + "건");
             rows.push({ label: LINE_LABELS[i], content: parts.join(" ") });
