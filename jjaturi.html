@@ -283,6 +283,13 @@
       .entry.fresh{ color:var(--green); border-color:var(--green); }
       .entry.fresh .entry-del{ color:var(--green); opacity:.75; }
       .entry.fresh small{ display:block; font-size:10px; font-weight:800; letter-spacing:.08em; margin-top:4px; }
+      .entry.weekly{ color:#555; border-color:#C9C9C9; background:#E8E8E8; }
+      .entry.weekly .entry-del{ color:#555; opacity:.75; }
+      .entry.weekly small{ display:block; font-size:10px; font-weight:800; letter-spacing:.08em; margin-top:4px; }
+      /* 구간 밖 번호: 숫자 위에 빨간 X를 겹치고 정리할 때 세지 않는다 */
+      .entry.invalid{ position:relative; background:#FDECEA; border-color:#F0B8B2; color:var(--muted); }
+      .entry.invalid .xmark{ position:absolute; inset:0; pointer-events:none; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cline x1='8' y1='12' x2='92' y2='88' stroke='%23D32F2F' stroke-width='7'/%3E%3Cline x1='92' y1='12' x2='8' y2='88' stroke='%23D32F2F' stroke-width='7'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+      .entry.pending-del .xmark{ display:none; }
       /* 삭제 대기 상태: 한 번 누른 칩만 빨갛게 바뀌고 '삭제'를 표시한다.
          같은 칩을 한 번 더 눌러야 실제로 지워진다. */
       .entry.pending-del{ background:var(--red); border-color:var(--red); color:#fff; }
@@ -304,6 +311,7 @@
       .count-badge{ margin-left:auto; font-size:13.5px; font-weight:700; color:var(--muted); text-align:right; white-space:nowrap; flex:0 1 auto; }
       .count-badge strong{ color:var(--text); font-size:15px; }
       .count-badge .f{ color:var(--green); }
+      .count-badge .w{ color:#555; }
       /* 키패드(빈 틈 포함)와 키는 pan-y: 세로 드래그는 브라우저가 즉시
          페이지 스크롤로 판정하고 pointercancel로 탭을 취소한다.
          manipulation보다 스크롤 인계가 빠르고 확실하다. */
@@ -317,6 +325,8 @@
       .key-btn:active, .key-btn.pressed{ background:var(--blue-soft); border-color:var(--blue); color:var(--blue); }
       .key-btn.fresh-key{ font-size:17px; color:var(--green); border-color:var(--green); font-weight:900; }
       .key-btn.fresh-key.on{ background:var(--green); color:#fff; border-color:var(--green); }
+      /* 길게 눌러 주간건으로 바꿀 때 버튼이 잠깐 하얗게 바뀐다 */
+      .key-btn.fresh-key.weekly-flash{ background:#fff; color:var(--text); border-color:var(--muted); }
       .key-btn.fresh-key:active, .key-btn.fresh-key.pressed{ background:var(--green); color:#fff; }
       .key-btn.del-key{ font-size:16px; font-weight:800; color:var(--muted); }
       .count-actions{ display:grid; grid-template-columns:1fr 1.5fr; gap:8px; margin-top:10px; touch-action:pan-y; }
@@ -464,7 +474,7 @@
           <button type="button" class="btn danger-ghost" id="clearAllBtn">모두 지우기</button>
           <button type="button" class="btn" id="tallyBtn">정리</button>
         </div>
-        <p class="hint count-foot-hint" style="margin:10px 0 0;">정리를 누르면 구간별로 세서 아래 ‘내 장소’ 숫자에 반영되고, 방에도 자동으로 올라가요. 신선은 마지막으로 넣은 번호에 켜고 끌 수 있어요. 지우기는 입력 중인 숫자를 지우고, 입력 중이 비어 있으면 마지막 번호를 되돌려서 지워요. 번호 칩을 누르면 그 칩이 빨갛게 바뀌고, 한 번 더 누르면 중간에 있는 번호라도 그 번호 하나만 지워져요.</p>
+        <p class="hint count-foot-hint" style="margin:10px 0 0;">정리를 누르면 구간별로 세서 아래 ‘내 장소’ 숫자에 반영되고, 방에도 자동으로 올라가요. 신선은 마지막으로 넣은 번호에 켜고 끌 수 있고, 신선 버튼을 길게 누르면 주간건으로 바꿀 수 있어요. 구간 밖 번호는 정리할 때 세지 않아요. 지우기는 입력 중인 숫자를 지우고, 입력 중이 비어 있으면 마지막 번호를 되돌려서 지워요. 번호 칩을 누르면 그 칩이 빨갛게 바뀌고, 한 번 더 누르면 중간에 있는 번호라도 그 번호 하나만 지워져요.</p>
       </section>
 
       <section class="card" aria-label="내 장소 입력">
@@ -662,7 +672,7 @@
           } catch(e){}
         })();
 
-        // 세는 모드 상태: entries = [{code:"412", fresh:false}], typing = 입력 중인 숫자(최대 3자리)
+        // 세는 모드 상태: entries = [{code:"412", fresh:false, weekly:false}], typing = 입력 중인 숫자(최대 3자리)
         var entries = [];
         var typing = "";
         (function restoreEntries(){
@@ -672,8 +682,8 @@
               saved.forEach(function(e){
                 if (!e) return;
                 var code = String(e.code != null ? e.code : (e.n != null ? e.n : "")).replace(/\D/g, "").slice(0, 3);
-                if (code.length === 3) entries.push({ code: code, fresh: !!e.fresh });
-                else if (code.length > 0) entries.push({ code: ("00" + code).slice(-3), fresh: !!e.fresh });
+                if (code.length === 3) entries.push({ code: code, fresh: !!e.fresh, weekly: !!e.weekly });
+                else if (code.length > 0) entries.push({ code: ("00" + code).slice(-3), fresh: !!e.fresh, weekly: !!e.weekly });
               });
             }
             var t = String(lsGet(LS.typing) || "").replace(/\D/g, "").slice(0, 3);
@@ -878,9 +888,11 @@
             if (delEl) delEl.textContent = isPending ? "삭제" : "×";
             var e = entries[i];
             if (e){
+              var inRangeP = classifyRoute(parseInt(e.code, 10) || 0) !== 5;
+              var descP = e.code + (e.fresh ? " 신선" : "") + (e.weekly ? " 주간건" : "") + (!inRangeP ? " 구간 밖" : "");
               chips[i].setAttribute("aria-label", isPending
-                ? e.code + (e.fresh ? " 신선" : "") + " 삭제 대기 중, 한 번 더 누르면 지워져요"
-                : e.code + (e.fresh ? " 신선" : "") + " 지우기");
+                ? descP + " 삭제 대기 중, 한 번 더 누르면 지워져요"
+                : descP + " 지우기");
               chips[i].title = isPending ? "한 번 더 누르면 이 번호가 지워져요" : "누르면 삭제 대기가 돼요";
             }
           }
@@ -922,10 +934,12 @@
           var chip = document.createElement("button");
           chip.type = "button";
           var isPending = (idx === pendingDeleteIdx);
-          chip.className = "entry" + (e.fresh ? " fresh" : "") + (isPending ? " pending-del" : "");
+          var inRange = classifyRoute(parseInt(e.code, 10) || 0) !== 5;
+          var desc = e.code + (e.fresh ? " 신선" : "") + (e.weekly ? " 주간건" : "") + (!inRange ? " 구간 밖" : "");
+          chip.className = "entry" + (e.fresh ? " fresh" : "") + (e.weekly ? " weekly" : "") + (!inRange ? " invalid" : "") + (isPending ? " pending-del" : "");
           chip.setAttribute("aria-label", isPending
-            ? e.code + (e.fresh ? " 신선" : "") + " 삭제 대기 중, 한 번 더 누르면 지워져요"
-            : e.code + (e.fresh ? " 신선" : "") + " 지우기");
+            ? desc + " 삭제 대기 중, 한 번 더 누르면 지워져요"
+            : desc + " 지우기");
           chip.title = isPending ? "한 번 더 누르면 이 번호가 지워져요" : "누르면 삭제 대기가 돼요";
           chip.appendChild(document.createTextNode(e.code));
           var del = document.createElement("span");
@@ -937,6 +951,16 @@
             var sm = document.createElement("small");
             sm.textContent = "신선";
             chip.appendChild(sm);
+          } else if (e.weekly){
+            var smw = document.createElement("small");
+            smw.textContent = "주간건";
+            chip.appendChild(smw);
+          }
+          if (!inRange){
+            var xm = document.createElement("span");
+            xm.className = "xmark";
+            xm.setAttribute("aria-hidden", "true");
+            chip.appendChild(xm);
           }
           // 키패드와 같은 탭 판정(짧은 탭만 인정, 드래그·스크롤은 취소)을 써서
           // 목록 스크롤이나 화면 고정 모드에서도 칩 탭이 씹히지 않게 한다.
@@ -985,17 +1009,29 @@
             else { s.textContent = "_"; s.className = "dim"; }
             currentValueEl.appendChild(s);
           }
-          var freshCount = 0;
-          for (var j = 0; j < entries.length; j++) if (entries[j].fresh) freshCount++;
+          var freshCount = 0, weeklyCount = 0, countedTotal = 0;
+          for (var j = 0; j < entries.length; j++){
+            var ej = entries[j];
+            if (classifyRoute(parseInt(ej.code, 10) || 0) === 5) continue; // 구간 밖은 세지 않는다
+            countedTotal++;
+            if (ej.fresh) freshCount++;
+            if (ej.weekly) weeklyCount++;
+          }
           countBadgeEl.innerHTML = "";
           var strong = document.createElement("strong");
-          strong.textContent = "총 " + entries.length + "건";
+          strong.textContent = "총 " + countedTotal + "건";
           countBadgeEl.appendChild(strong);
           if (freshCount > 0){
             var fspan = document.createElement("span");
             fspan.className = "f";
             fspan.textContent = " · 신선 " + freshCount + "건";
             countBadgeEl.appendChild(fspan);
+          }
+          if (weeklyCount > 0){
+            var wspan = document.createElement("span");
+            wspan.className = "w";
+            wspan.textContent = " · 주간건 " + weeklyCount + "건";
+            countBadgeEl.appendChild(wspan);
           }
           var lastFresh = entries.length && entries[entries.length - 1].fresh;
           if (freshBtn) freshBtn.classList.toggle("on", !!lastFresh);
@@ -1011,7 +1047,7 @@
           if (typing.length >= 3) typing = "";
           typing += d;
           if (typing.length === 3){
-            var done = { code: typing, fresh: false };
+            var done = { code: typing, fresh: false, weekly: false };
             entries.push(done);
             typing = "";
             saveEntries();
@@ -1046,13 +1082,42 @@
           disarmPendingDelete();
           if (!entries.length){ toast("먼저 번호를 넣어주세요"); return; }
           var last = entries[entries.length - 1];
+          if (classifyRoute(parseInt(last.code, 10) || 0) === 5){ toast("구간 밖 숫자는 바꿀 수 없어요"); return; }
           last.fresh = !last.fresh;
+          if (last.fresh) last.weekly = false;
           saveEntries();
           // 마지막 칩만 갈아끼우고 나머지는 그대로 둔다
           var chips = entriesBox.querySelectorAll(".entry");
           var lastChip = chips[chips.length - 1];
           if (lastChip) entriesBox.replaceChild(makeEntryChip(last, entries.length - 1), lastChip);
           renderTyping();
+        }
+        var weeklyFlashTimer = null;
+        function flashWeeklyBtn(){
+          if (!freshBtn) return;
+          freshBtn.classList.add("weekly-flash");
+          freshBtn.textContent = "주간건";
+          if (weeklyFlashTimer) clearTimeout(weeklyFlashTimer);
+          weeklyFlashTimer = setTimeout(function(){
+            freshBtn.classList.remove("weekly-flash");
+            freshBtn.textContent = "신선";
+          }, 650);
+        }
+        function toggleWeekly(){
+          disarmClear();
+          disarmPendingDelete();
+          if (!entries.length){ toast("먼저 번호를 넣어주세요"); return; }
+          var last = entries[entries.length - 1];
+          if (classifyRoute(parseInt(last.code, 10) || 0) === 5){ toast("구간 안의 숫자만 주간건으로 바꿀 수 있어요"); return; }
+          last.weekly = !last.weekly;
+          if (last.weekly) last.fresh = false;
+          saveEntries();
+          // 마지막 칩만 갈아끼우고 나머지는 그대로 둔다
+          var chips = entriesBox.querySelectorAll(".entry");
+          var lastChip = chips[chips.length - 1];
+          if (lastChip) entriesBox.replaceChild(makeEntryChip(last, entries.length - 1), lastChip);
+          renderTyping();
+          flashWeeklyBtn();
         }
         // 모두 지우기 안전장치: 한 번 누르면 바로 지우지 않고
         // 버튼이 "정말 지우기 (N개)"로 바뀌어 한 번 더 눌러야 지워진다.
@@ -1103,8 +1168,11 @@
           if (!entries.length && !typing){ toast("먼저 번호를 넣어주세요"); return; }
           if (typing.length > 0){ toast("입력 중인 " + typing + "은(는) 3자리가 아니라 정리에서 빠졌어요"); }
           var counts = [0,0,0,0,0,0], fresh = [0,0,0,0,0,0];
+          var excluded = 0;
           entries.forEach(function(e){
             var idx = classifyRoute(parseInt(e.code, 10) || 0);
+            if (idx === 5){ excluded++; return; } // 구간 밖은 세지 않는다
+            if (e.weekly){ counts[5] += 1; return; } // 주간건으로 표시한 번호는 구간 대신 주간건으로 센다
             counts[idx] += 1;
             if (e.fresh) fresh[idx] += 1;
           });
@@ -1121,7 +1189,8 @@
           refreshMine();
           scheduleUpload();
           renderBoard();
-          toast("정리했어요 · 총 " + entries.length + "건");
+          var countedTotal = counts.reduce(function(a, b){ return a + b; }, 0);
+          toast("정리했어요 · 총 " + countedTotal + "건" + (excluded > 0 ? " · 구간 밖 " + excluded + "개 제외" : ""));
         }
         // 키 입력은 pointerdown이 아니라 pointerup에서 확정한다.
         // pointerdown에서는 눌림 표시만 주고, 손가락이 약 10px 이상 움직이거나
@@ -1225,7 +1294,44 @@
           // 입력 취소는 bindFastTap의 거리 판정·pointercancel이 맡으므로
           // 여기서 touchmove를 막지 않는다(막으면 스크롤 자체가 씹힌다).
         }
-        bindFastTap(freshBtn, toggleFresh);
+        // 신선 버튼 길게 누르기: 450ms 동안 10px 안에서 누르고 있으면 주간건으로 바꾼다.
+        // 짧은 탭(bindFastTap)과 겹치지 않게, 길게 누르기가 동작한 시각을 남겨
+        // 뒤따라오는 탭 한 번을 건너뛴다.
+        var freshLongAt = 0;
+        (function bindFreshLongPress(){
+          if (!freshBtn) return;
+          var timer = null, sx = 0, sy = 0;
+          function start(x, y){
+            sx = x; sy = y;
+            stop();
+            timer = setTimeout(function(){
+              timer = null;
+              freshLongAt = Date.now();
+              toggleWeekly();
+            }, 450);
+          }
+          function stop(){ if (timer){ clearTimeout(timer); timer = null; } }
+          function move(x, y){
+            if (!timer) return;
+            var dx = x - sx, dy = y - sy;
+            if (dx * dx + dy * dy > TAP_CANCEL_DIST_SQ) stop();
+          }
+          if (window.PointerEvent){
+            freshBtn.addEventListener("pointerdown", function(ev){ start(ev.clientX || 0, ev.clientY || 0); });
+            freshBtn.addEventListener("pointermove", function(ev){ move(ev.clientX || 0, ev.clientY || 0); });
+            freshBtn.addEventListener("pointerup", stop);
+            freshBtn.addEventListener("pointercancel", stop);
+          } else {
+            freshBtn.addEventListener("touchstart", function(ev){ var t = ev.touches && ev.touches[0]; if (t) start(t.clientX, t.clientY); }, { passive: true });
+            freshBtn.addEventListener("touchmove", function(ev){ var t = ev.touches && ev.touches[0]; if (t) move(t.clientX, t.clientY); }, { passive: true });
+            freshBtn.addEventListener("touchend", stop);
+            freshBtn.addEventListener("touchcancel", stop);
+          }
+        })();
+        bindFastTap(freshBtn, function(){
+          if (Date.now() - freshLongAt < 800){ freshLongAt = 0; return; }
+          toggleFresh();
+        });
         var delBtn = $("delBtn");
         bindFastTap(delBtn, pressDelete);
         // 모두 지우기·정리도 같은 방식: 스크롤 드래그로는 눌리지 않고 짧은 탭에서만 동작
