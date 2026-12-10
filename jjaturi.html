@@ -1728,13 +1728,13 @@
           return raw ? raw : "내 장소";
         }
 
-        function makePlaceCopyButton(nums){
+        function makePlaceCopyButton(nums, placeName){
           var snapshot = nums.slice();
           var btn = document.createElement("button");
           btn.className = "btn plain small place-copy-btn";
           btn.type = "button";
           btn.textContent = "복사하기";
-          btn.addEventListener("click", function(){ copyText(formatCopyLine(snapshot)); });
+          btn.addEventListener("click", function(){ copyText(formatCopyLine(snapshot, placeName)); });
           return btn;
         }
 
@@ -1777,7 +1777,7 @@
               });
               card.appendChild(ul);
             }
-            card.appendChild(makePlaceCopyButton(mineNums));
+            card.appendChild(makePlaceCopyButton(mineNums, myPlaceNameOnly()));
             boardEl.appendChild(card);
           })();
 
@@ -1808,7 +1808,7 @@
               });
               card.appendChild(ul);
             }
-            card.appendChild(makePlaceCopyButton(p.nums));
+            card.appendChild(makePlaceCopyButton(p.nums, p.name));
             boardEl.appendChild(card);
           });
 
@@ -1874,7 +1874,7 @@
         // 구간마다 한 줄씩 정렬한다. 구간 이름은 표시 너비 기준으로
         // 가장 긴 이름에 맞춰 공백으로 정렬하고, 0인 구간은 생략한다.
         // 전부 0이면 "총 짜투리 개수 0건" 한 줄만 반환한다.
-        function formatCopyLine(n){
+        function formatCopyLine(n, placeName){
           var rows = [];
           var total = 0;
           for (var i = 0; i < 6; i++){
@@ -1898,8 +1898,8 @@
           var totalVal = (typeof n[0] === "number" && n[0] >= 0) ? n[0] : total;
           // rows가 있을 때는 합산과 n[0] 중 합산이 정확하므로 합산 사용
           if (rows.length) totalVal = total;
-          var lines = ["총 짜투리 개수 " + totalVal + "건"];
-          if (!rows.length) return lines[0];
+          var lines = []; if (placeName) lines.push(placeName); lines.push("총 짜투리 개수 " + totalVal + "건");
+          if (!rows.length) return lines.join("\n");
           var maxW = 0;
           rows.forEach(function(r){
             var w = dispWidth(r.label);
