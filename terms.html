@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="노티팝(NotiPop) 서비스 약관 — Terms of Service. 시행일 2026년 12월 22일." />
+    <meta property="og:title" content="노티팝 서비스 약관 · NotiPop Terms of Service" />
+    <meta property="og:description" content="노티팝(NotiPop) 서비스 약관 — Terms of Service. 시행일 2026년 12월 22일." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="data:," />
+    <title>노티팝 서비스 약관 · NotiPop Terms of Service</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --bg-soft: #f2f7fd;
+        --surface: #ffffff;
+        --ink: #16283c;
+        --ink-soft: #47617c;
+        --line: #d9e6f2;
+        --blue: #1976d2;
+        --blue-dark: #0d47a1;
+        --blue-soft: #e3f0fb;
+        --shadow: 0 10px 30px rgba(13, 71, 161, 0.10);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1622;
+          --bg-soft: #122031;
+          --surface: #152639;
+          --ink: #e8f1fa;
+          --ink-soft: #a9c2d8;
+          --line: #27405c;
+          --blue: #64b5f6;
+          --blue-dark: #90caf9;
+          --blue-soft: #17334f;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+      a { color: var(--blue-dark); font-weight: 600; }
+
+      /* ---------- Header ---------- */
+      .hero { background: var(--bg-soft); border-bottom: 1px solid var(--line); }
+      .hero-inner { padding: 48px 0 40px; max-width: 820px; }
+      .hero-badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 999px; padding: 6px 14px 6px 8px;
+        font-size: 0.85rem; color: var(--ink-soft); font-weight: 600;
+      }
+      .hero-badge .dot {
+        width: 26px; height: 26px; border-radius: 50%;
+        background: var(--blue); color: #fff;
+        display: grid; place-items: center; font-size: 0.9rem; font-weight: 800;
+      }
+      h1 {
+        font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.18;
+        margin: 18px 0 6px; letter-spacing: -0.02em; font-weight: 800;
+      }
+      h1 .en { display: block; font-size: 0.45em; color: var(--blue); font-weight: 700; letter-spacing: 0.01em; margin-top: 6px; }
+      .eff { color: var(--ink-soft); margin: 10px 0 0; font-size: 0.95rem; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: 10px 20px; border-radius: 12px; font-weight: 700; font-size: 0.95rem;
+        text-decoration: none; border: 1px solid var(--line); min-height: 44px;
+        background: var(--surface); color: var(--blue-dark);
+      }
+
+      /* ---------- Terms card ---------- */
+      section.terms { background: var(--bg-soft); padding: 36px 0 56px; }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+        max-width: 820px; padding: 30px 34px 34px; box-shadow: var(--shadow);
+      }
+      .note {
+        background: var(--blue-soft); color: var(--blue-dark); border-radius: 12px;
+        padding: 12px 16px; font-size: 0.9rem; margin: 0 0 8px;
+      }
+      .toc { margin: 18px 0 6px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+      .toc a {
+        display: inline-flex; align-items: center; min-height: 36px;
+        padding: 6px 13px; border: 1px solid var(--line); border-radius: 999px;
+        text-decoration: none; font-size: 0.88rem; background: var(--bg-soft);
+      }
+      article { padding-top: 26px; }
+      article + article { border-top: 1px solid var(--line); margin-top: 26px; }
+      article h2 { font-size: 1.12rem; margin: 0 0 10px; letter-spacing: -0.01em; }
+      article h2 .en { color: var(--ink-soft); font-weight: 600; font-size: 0.88em; }
+      article p, article li { color: var(--ink-soft); font-size: 0.96rem; }
+      article p { margin: 0 0 8px; }
+      article ul { margin: 4px 0 8px; padding-left: 20px; }
+      article li { margin-bottom: 4px; }
+      article strong { color: var(--ink); }
+      .en-block { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+      .en-block p, .en-block li { font-size: 0.92rem; }
+
+      /* ---------- Footer ---------- */
+      footer { border-top: 1px solid var(--line); padding: 34px 0 44px; }
+      .foot-inner { display: flex; flex-wrap: wrap; gap: 14px 34px; justify-content: space-between; align-items: flex-start; }
+      footer .brand { font-weight: 800; font-size: 1.05rem; }
+      footer p { color: var(--ink-soft); font-size: 0.9rem; margin: 4px 0 0; }
+      footer a { text-decoration: none; display: inline-flex; align-items: center; min-height: 36px; }
+      .foot-links { display: flex; gap: 22px; flex-wrap: wrap; }
+
+      @media (max-width: 760px) {
+        .hero-inner { padding: 36px 0 32px; }
+        section.terms { padding: 24px 0 44px; }
+        .card { padding: 22px 20px 26px; border-radius: 20px; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="hero">
+      <div class="wrap">
+        <div class="hero-inner">
+          <span class="hero-badge"><span class="dot">N</span>노티팝 · NotiPop</span>
+          <h1>서비스 약관<span class="en">Terms of Service</span></h1>
+          <p class="eff">시행일: 2026년 12월 22일 · 앱: 노티팝 (NotiPop, com.himseyoo.notipop)<br />
+          <span lang="en">Effective date: December 22, 2026 · App: NotiPop (com.himseyoo.notipop)</span></p>
+          <div class="hero-actions">
+            <a class="btn" href="https://mikurazi8282-arch.github.io/">노티팝 홈페이지 · Homepage</a>
+            <a class="btn" href="https://mikurazi8282-arch.github.io/#privacy">개인정보처리방침 · Privacy Policy</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="terms">
+      <div class="wrap">
+        <div class="card">
+          <p class="note">이 약관은 한국어 원문을 기준으로 합니다. 영어 번역이 한국어 원문과 다를 경우, 한국어 원문이 우선합니다.<br />
+          <span lang="en">These terms are based on the original Korean text. If the English translation differs from the Korean original, the Korean original takes precedence.</span></p>
+
+          <ul class="toc">
+            <li><a href="#art1">1. 목적과 적용</a></li>
+            <li><a href="#art2">2. 서비스 내용</a></li>
+            <li><a href="#art3">3. 이용자의 책임</a></li>
+            <li><a href="#art4">4. 광고</a></li>
+            <li><a href="#art5">5. 금지행위</a></li>
+            <li><a href="#art6">6. 서비스 변경·종료</a></li>
+            <li><a href="#art7">7. 책임의 제한</a></li>
+            <li><a href="#art8">8. 개인정보</a></li>
+            <li><a href="#art9">9. 약관의 변경</a></li>
+            <li><a href="#art10">10. 준거법과 분쟁</a></li>
+            <li><a href="#art11">11. 문의</a></li>
+          </ul>
+
+          <article id="art1">
+            <h2>제1조 (목적과 적용) <span class="en">· Purpose and Application</span></h2>
+            <p>이 약관은 노티팝(NotiPop, 이하 "앱")의 이용 조건과 절차, 개발자와 이용자의 권리·의무 및 책임 사항을 정함을 목적으로 합니다. 이용자가 앱을 설치하거나 이용하면 이 약관에 동의한 것으로 봅니다. 이 약관에 동의하지 않으면 앱을 이용하지 말아 주세요.</p>
+            <div class="en-block" lang="en">
+              <p>These terms set out the conditions and procedures for using NotiPop (the "App") and the rights, obligations, and responsibilities of the developer and users. By installing or using the App, you are deemed to agree to these terms. If you do not agree, please do not use the App.</p>
+            </div>
+          </article>
+
+          <article id="art2">
+            <h2>제2조 (서비스 내용) <span class="en">· The Service</span></h2>
+            <p>앱은 무료로 제공되며, 주로 다음 기능을 제공합니다.</p>
+            <ul>
+              <li><strong>알림 보관</strong> — 이용자가 허용한 알림 접근 권한을 통해 기기에 도착한 알림을 읽어 기기 안에 보관하고, 앱별·대화방별로 모아 보여 줍니다.</li>
+              <li><strong>답장</strong> — 원본 알림이 제공하는 답장 기능을 이용해 앱 안에서 답장을 보낼 수 있습니다.</li>
+              <li><strong>워치 연동</strong> — Wear OS 워치에서 보관된 알림을 확인하고 답장할 수 있습니다.</li>
+              <li><strong>PC에서 보기</strong> — 실험실의 선택 기능을 켠 경우, 같은 네트워크(또는 USB 테더링)로 연결된 PC 브라우저에서 보관된 알림을 볼 수 있습니다.</li>
+              <li><strong>백업</strong> — 선택 기능으로, 보관된 알림을 이용자가 정한 비밀번호로 암호화해 본인의 구글 드라이브 앱 전용 폴더에 백업하고 복원할 수 있습니다.</li>
+            </ul>
+            <p>일부 기능은 실험실 메뉴에서 켜야 동작하는 선택 기능이며, 기본값은 꺼짐입니다. 기능의 세부 동작은 앱 버전에 따라 다를 수 있습니다.</p>
+            <div class="en-block" lang="en">
+              <p>The App is provided free of charge and mainly offers the following features.</p>
+              <ul>
+                <li><strong>Notification archive</strong> — With the notification access permission you grant, the App reads notifications that arrive on your device, stores them on the device, and organizes them by app and conversation.</li>
+                <li><strong>Reply</strong> — You can reply from within the App using the reply feature provided by the original notification.</li>
+                <li><strong>Watch</strong> — On a Wear OS watch, you can view archived notifications and reply to them.</li>
+                <li><strong>View on PC</strong> — If you enable this optional Labs feature, you can view archived notifications in a PC browser connected over the same network (or USB tethering).</li>
+                <li><strong>Backup</strong> — As an optional feature, archived notifications can be encrypted with a password you set and backed up to, and restored from, the app-specific folder of your own Google Drive.</li>
+              </ul>
+              <p>Some features are optional Labs features that work only when enabled and are off by default. Details may vary by app version.</p>
+            </div>
+          </article>
+
+          <article id="art3">
+            <h2>제3조 (이용자의 책임) <span class="en">· User Responsibilities</span></h2>
+            <ul>
+              <li>알림 접근 등 앱이 요청하는 권한의 허용 여부와 기기 설정은 이용자가 직접 관리합니다.</li>
+              <li><strong>백업 비밀번호는 이용자가 직접 보관해야 합니다. 비밀번호를 잊으면 백업을 복원할 수 없으며, 개발자도 비밀번호를 알거나 백업 내용을 복구할 수 없습니다.</strong></li>
+              <li>보관된 알림에는 개인적인 대화 내용이 포함될 수 있습니다. 기기 잠금, 앱 잠금 등 기기 보안은 이용자의 책임입니다.</li>
+              <li>백업에 사용하는 구글 계정과 그 계정의 보안은 이용자가 관리합니다.</li>
+              <li>보관된 알림과 백업 파일의 삭제 등 데이터 관리는 앱과 본인의 구글 드라이브에서 이용자가 직접 할 수 있습니다.</li>
+            </ul>
+            <div class="en-block" lang="en">
+              <ul>
+                <li>You manage the permissions the App requests, such as notification access, and your device settings yourself.</li>
+                <li><strong>You must keep your backup password yourself. If you forget it, the backup cannot be restored, and the developer neither knows your password nor can recover the backup contents.</strong></li>
+                <li>Archived notifications may contain private conversations. Device security, such as your device lock and app lock, is your responsibility.</li>
+                <li>You manage the Google account used for backup and its security.</li>
+                <li>You can manage your data, including deleting archived notifications and backup files, yourself in the App and in your own Google Drive.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article id="art4">
+            <h2>제4조 (광고) <span class="en">· Advertising</span></h2>
+            <p>앱은 무료 제공을 위해 Google AdMob을 통한 광고(배너 광고 등)를 표시할 수 있습니다. 일부 기능은 광고를 시청한 뒤 일정 기간 이용할 수 있는 방식으로 제공될 수 있습니다. 광고의 내용과 광고를 통해 연결되는 상품·서비스에 대한 책임은 해당 광고주에게 있으며, 개발자는 이를 보증하지 않습니다.</p>
+            <div class="en-block" lang="en">
+              <p>To provide the App free of charge, the App may display advertising (such as banner ads) through Google AdMob. Some features may be available for a period of time after watching an ad. The advertiser is responsible for the content of ads and for any products or services linked from them; the developer does not guarantee them.</p>
+            </div>
+          </article>
+
+          <article id="art5">
+            <h2>제5조 (금지행위) <span class="en">· Prohibited Conduct</span></h2>
+            <p>이용자는 다음 행위를 해서는 안 됩니다.</p>
+            <ul>
+              <li>법령을 위반하거나 타인의 권리(개인정보, 저작권 등)를 침해하는 행위</li>
+              <li>타인의 기기를 무단으로 사용해 그 기기에 보관된 알림을 열람하는 행위</li>
+              <li>앱의 정상적인 동작을 방해하거나, 자동화 도구 등으로 앱을 부정하게 이용하는 행위</li>
+              <li>광고를 부정하게 클릭하거나 광고 표시를 부정한 방법으로 조작하는 행위</li>
+              <li>앱을 복제·배포하거나 상업적으로 재판매하는 행위</li>
+            </ul>
+            <div class="en-block" lang="en">
+              <p>You must not:</p>
+              <ul>
+                <li>Violate laws or infringe the rights of others (such as privacy or copyright);</li>
+                <li>Use another person's device without authorization to view notifications archived on it;</li>
+                <li>Interfere with the normal operation of the App or misuse it with automated tools or similar means;</li>
+                <li>Click ads fraudulently or manipulate ad display by improper means;</li>
+                <li>Copy or distribute the App, or resell it commercially.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article id="art6">
+            <h2>제6조 (서비스의 변경과 종료) <span class="en">· Changes and Termination</span></h2>
+            <p>개발자는 앱의 기능을 추가·변경하거나 일부 또는 전부의 제공을 중단할 수 있습니다. 이용자에게 중대한 영향을 주는 변경이나 종료의 경우, 가능한 범위에서 홈페이지나 앱 내 공지를 통해 미리 알리도록 노력합니다. 서비스가 종료되더라도 기기에 보관된 알림과 본인의 구글 드라이브에 저장된 백업 파일은 이용자의 기기와 계정에 그대로 남습니다.</p>
+            <div class="en-block" lang="en">
+              <p>The developer may add or change features of the App, or discontinue part or all of the service. For changes or termination that materially affect users, the developer will make reasonable efforts to give advance notice through the homepage or in-app notices. Even if the service ends, notifications stored on your device and backup files in your own Google Drive remain on your device and account.</p>
+            </div>
+          </article>
+
+          <article id="art7">
+            <h2>제7조 (책임의 제한) <span class="en">· Limitation of Liability</span></h2>
+            <ul>
+              <li><strong>알림 수집은 기기와 운영체제, 그리고 다른 앱이 알림을 제공하는 방식에 의존합니다.</strong> 알림이 기기에 도착하지 않았거나, 알림 접근 권한이 꺼져 있거나, 배터리 절약 설정 등으로 앱이 동작하지 못하는 경우, 또는 보고 있는 대화방처럼 상대 앱이 알림을 띄우지 않는 경우에는 알림이 수집·보관되지 않을 수 있습니다.</li>
+              <li><strong>답장은 상대 앱의 답장 기능과 원본 알림이 유지되고 있는지에 의존하며, 전송이 보장되지 않습니다.</strong></li>
+              <li>백업과 복원은 네트워크 상태와 구글 서비스의 상태에 의존하며, 실패하거나 지연될 수 있습니다.</li>
+              <li>앱은 무료로 제공됩니다. 개발자는 법령이 허용하는 범위에서, 앱 이용으로 발생한 손해에 대해 책임을 지지 않습니다. 다만 개발자의 고의 또는 중대한 과실로 인한 손해는 제외합니다.</li>
+            </ul>
+            <div class="en-block" lang="en">
+              <ul>
+                <li><strong>Notification collection depends on your device, the operating system, and how other apps deliver notifications.</strong> Notifications may not be collected or archived if they never arrive on the device, if notification access permission is off, if battery-saving settings prevent the App from running, or if the other app does not post a notification, such as for a conversation you are currently viewing.</li>
+                <li><strong>Replies depend on the other app's reply feature and on the original notification still being available; delivery is not guaranteed.</strong></li>
+                <li>Backup and restore depend on network conditions and the status of Google services, and may fail or be delayed.</li>
+                <li>The App is provided free of charge. To the extent permitted by law, the developer is not liable for damages arising from use of the App, except for damages caused by the developer's willful misconduct or gross negligence.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article id="art8">
+            <h2>제8조 (개인정보) <span class="en">· Privacy</span></h2>
+            <p>앱이 다루는 정보와 그 처리 방식은 <a href="https://mikurazi8282-arch.github.io/#privacy">개인정보처리방침</a>에서 확인할 수 있습니다.</p>
+            <div class="en-block" lang="en">
+              <p>The information the App handles and how it is processed are described in the <a href="https://mikurazi8282-arch.github.io/#privacy">Privacy Policy</a>.</p>
+            </div>
+          </article>
+
+          <article id="art9">
+            <h2>제9조 (약관의 변경) <span class="en">· Changes to These Terms</span></h2>
+            <p>개발자는 필요한 경우 이 약관을 변경할 수 있습니다. 약관이 변경되면 변경 내용과 시행일을 이 페이지에 게시합니다. 변경된 약관의 시행일 이후에도 앱을 계속 이용하면 변경된 약관에 동의한 것으로 봅니다.</p>
+            <div class="en-block" lang="en">
+              <p>The developer may revise these terms when necessary. Revisions and their effective date will be posted on this page. Continued use of the App after the effective date of revised terms constitutes agreement to the revised terms.</p>
+            </div>
+          </article>
+
+          <article id="art10">
+            <h2>제10조 (준거법과 분쟁) <span class="en">· Governing Law and Disputes</span></h2>
+            <p>이 약관은 대한민국 법령에 따라 해석됩니다. 앱 이용과 관련해 분쟁이 발생하면 개발자와 이용자는 먼저 협의로 해결하도록 노력합니다.</p>
+            <div class="en-block" lang="en">
+              <p>These terms are interpreted under the laws of the Republic of Korea. If a dispute arises in connection with use of the App, the developer and the user will first endeavor to resolve it through consultation.</p>
+            </div>
+          </article>
+
+          <article id="art11">
+            <h2>제11조 (문의) <span class="en">· Contact</span></h2>
+            <p>앱과 이 약관에 관한 문의는 아래 이메일로 보내 주세요.<br />
+            이메일: <a href="mailto:mikurazi8282@gmail.com">mikurazi8282@gmail.com</a></p>
+            <div class="en-block" lang="en">
+              <p>For inquiries about the App and these terms, please contact us at the email address below.<br />
+              Email: <a href="mailto:mikurazi8282@gmail.com">mikurazi8282@gmail.com</a></p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap foot-inner">
+        <div>
+          <div class="brand">노티팝 · NotiPop</div>
+          <p>지나간 알림을 다시 만나는 방법, 알림 보관함.<br />
+          문의: <a href="mailto:mikurazi8282@gmail.com">mikurazi8282@gmail.com</a></p>
+        </div>
+        <nav class="foot-links">
+          <a href="https://mikurazi8282-arch.github.io/">홈페이지 · Homepage</a>
+          <a href="https://mikurazi8282-arch.github.io/#privacy">개인정보처리방침 · Privacy Policy</a>
+        </nav>
+      </div>
+    </footer>
+
+  </body>
+</html>
