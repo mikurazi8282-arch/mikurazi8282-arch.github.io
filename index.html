@@ -320,6 +320,7 @@
       .pc-card p { margin: 0 0 10px; color: var(--ink-soft); font-size: 0.94rem; }
       .pc-card p:last-child { margin-bottom: 0; }
       .pc-btn-wrap { margin: 14px 0; }
+      .pc-dl-count { margin: 8px 0 0; font-size: 14px; color: #5b6b7f; text-align: center; }
       @media (min-width: 981px) {
         .features .feature:last-child { grid-column: 1 / -1; }
       }
@@ -583,6 +584,7 @@
             <h3 data-i18n="pcMethodATitle">방법 A. 윈도우 프로그램 (설치 없이 실행 파일 하나)</h3>
             <p data-i18n="pcMethodAP1">처음 실행할 때 주소와 접속 코드를 넣으면, 다음부터는 주소가 기억돼 코드만 넣으면 됩니다.</p>
             <p class="pc-btn-wrap"><a class="btn btn-primary" href="https://github.com/mikurazi8282-arch/mikurazi8282-arch.github.io/releases/latest/download/NotiPopPC.exe" data-i18n="pcBtn">윈도우 프로그램 받기</a></p>
+            <p id="pcDlCount" class="pc-dl-count" hidden></p>
             <p data-i18n="pcMethodANote">처음 실행할 때 윈도우 경고가 뜨면 '추가 정보 → 실행'을 눌러 주세요.</p>
           </div>
           <div class="pc-card">
@@ -867,6 +869,7 @@
         pcMethodATitle: "방법 A. 윈도우 프로그램 (설치 없이 실행 파일 하나)",
         pcMethodAP1: "처음 실행할 때 주소와 접속 코드를 넣으면, 다음부터는 주소가 기억돼 코드만 넣으면 됩니다.",
         pcBtn: "윈도우 프로그램 받기",
+        pcDl: "지금까지 {n}번 다운로드됐어요",
         pcMethodANote: "처음 실행할 때 윈도우 경고가 뜨면 '추가 정보 → 실행'을 눌러 주세요.",
         pcMethodBTitle: "방법 B. 브라우저",
         pcMethodBP1: "폰 화면의 주소를 PC 브라우저 주소창에 입력하고 접속 코드를 넣습니다.",
@@ -983,6 +986,7 @@
         pcMethodATitle: "Method A. Windows program (one file, no installation)",
         pcMethodAP1: "Enter the address and access code the first time; after that the address is remembered, so you only enter the code.",
         pcBtn: "Download the Windows program",
+        pcDl: "Downloaded {n} times so far",
         pcMethodANote: "If Windows shows a warning on first launch, click 'More info → Run anyway'.",
         pcMethodBTitle: "Method B. Browser",
         pcMethodBP1: "Type the address shown on your phone into the PC browser's address bar and enter the access code.",
@@ -1099,6 +1103,7 @@
         pcMethodATitle: "Methode A. Windows-Programm (eine Datei, keine Installation)",
         pcMethodAP1: "Geben Sie beim ersten Start Adresse und Zugangscode ein; danach wird die Adresse gespeichert und Sie geben nur noch den Code ein.",
         pcBtn: "Windows-Programm herunterladen",
+        pcDl: "Bisher {n}-mal heruntergeladen",
         pcMethodANote: "Wenn Windows beim ersten Start eine Warnung zeigt, klicken Sie auf 'Weitere Informationen → Trotzdem ausführen'.",
         pcMethodBTitle: "Methode B. Browser",
         pcMethodBP1: "Geben Sie die auf dem Handy angezeigte Adresse in die Adressleiste des PC-Browsers ein und tragen Sie den Zugangscode ein.",
@@ -1215,6 +1220,7 @@
         pcMethodATitle: "Método A. Programa para Windows (un solo archivo, sin instalación)",
         pcMethodAP1: "La primera vez introduce la dirección y el código de acceso; después la dirección se recuerda y solo tendrás que introducir el código.",
         pcBtn: "Descargar el programa para Windows",
+        pcDl: "Descargado {n} veces hasta ahora",
         pcMethodANote: "Si Windows muestra una advertencia al abrirlo por primera vez, pulsa 'Más información → Ejecutar de todas formas'.",
         pcMethodBTitle: "Método B. Navegador",
         pcMethodBP1: "Escribe la dirección que muestra tu teléfono en la barra de direcciones del navegador del PC e introduce el código de acceso.",
@@ -1331,6 +1337,7 @@
         pcMethodATitle: "Método A. Programa para Windows (um arquivo, sem instalação)",
         pcMethodAP1: "Na primeira vez, insira o endereço e o código de acesso; depois o endereço fica salvo e você só insere o código.",
         pcBtn: "Baixar o programa para Windows",
+        pcDl: "Baixado {n} vezes até agora",
         pcMethodANote: "Se o Windows mostrar um aviso na primeira execução, clique em 'Mais informações → Executar assim mesmo'.",
         pcMethodBTitle: "Método B. Navegador",
         pcMethodBP1: "Digite o endereço exibido no celular na barra de endereços do navegador do PC e insira o código de acesso.",
@@ -1447,6 +1454,7 @@
         pcMethodATitle: "Méthode A. Programme Windows (un seul fichier, sans installation)",
         pcMethodAP1: "Saisissez l'adresse et le code d'accès la première fois ; ensuite l'adresse est mémorisée et vous ne saisissez que le code.",
         pcBtn: "Télécharger le programme Windows",
+        pcDl: "Téléchargé {n} fois jusqu'ici",
         pcMethodANote: "Si Windows affiche un avertissement au premier lancement, cliquez sur « Informations complémentaires → Exécuter quand même ».",
         pcMethodBTitle: "Méthode B. Navigateur",
         pcMethodBP1: "Saisissez l'adresse affichée sur votre téléphone dans la barre d'adresse du navigateur du PC, puis entrez le code d'accès.",
@@ -1563,6 +1571,7 @@
         pcMethodATitle: "方法A. Windowsプログラム（インストール不要、実行ファイル1つ）",
         pcMethodAP1: "初回はアドレスと接続コードを入力します。次からはアドレスが記憶されるので、コードだけ入力すればOKです。",
         pcBtn: "Windowsプログラムをダウンロード",
+        pcDl: "これまでに{n}回ダウンロードされています",
         pcMethodANote: "初回起動時にWindowsの警告が出たら「詳細情報 → 実行」を押してください。",
         pcMethodBTitle: "方法B. ブラウザ",
         pcMethodBP1: "スマホ画面のアドレスをPCブラウザのアドレスバーに入力し、接続コードを入れます。",
@@ -1679,6 +1688,7 @@
         pcMethodATitle: "方法 A. Windows 程序（单个文件，无需安装）",
         pcMethodAP1: "首次运行时输入地址和访问代码；之后地址会被记住，只需输入代码。",
         pcBtn: "下载 Windows 程序",
+        pcDl: "迄今已下载 {n} 次",
         pcMethodANote: "首次运行时如果 Windows 弹出警告，请点击“更多信息 → 仍要运行”。",
         pcMethodBTitle: "方法 B. 浏览器",
         pcMethodBP1: "把手机屏幕上显示的地址输入电脑浏览器的地址栏，并输入访问代码。",
@@ -1795,6 +1805,7 @@
         pcMethodATitle: "Способ A. Программа для Windows (один файл, без установки)",
         pcMethodAP1: "При первом запуске введите адрес и код доступа; затем адрес запомнится, и нужно будет вводить только код.",
         pcBtn: "Скачать программу для Windows",
+        pcDl: "Скачано {n} раз",
         pcMethodANote: "Если при первом запуске Windows покажет предупреждение, нажмите «Подробнее → Выполнить в любом случае».",
         pcMethodBTitle: "Способ B. Браузер",
         pcMethodBP1: "Введите адрес с экрана телефона в адресную строку браузера на ПК и введите код доступа.",
@@ -1911,6 +1922,7 @@
         pcMethodATitle: "Cara A. Program Windows (satu file, tanpa instalasi)",
         pcMethodAP1: "Masukkan alamat dan kode akses saat pertama kali; setelah itu alamat tersimpan, jadi Anda hanya memasukkan kodenya.",
         pcBtn: "Unduh program Windows",
+        pcDl: "Sudah diunduh {n} kali",
         pcMethodANote: "Jika Windows menampilkan peringatan saat pertama dijalankan, klik 'Info selengkapnya → Tetap jalankan'.",
         pcMethodBTitle: "Cara B. Browser",
         pcMethodBP1: "Ketik alamat yang tampil di ponsel ke bilah alamat browser PC dan masukkan kode akses.",
@@ -2027,6 +2039,7 @@
         pcMethodATitle: "Cách A. Chương trình Windows (một tệp, không cần cài đặt)",
         pcMethodAP1: "Lần đầu hãy nhập địa chỉ và mã truy cập; sau đó địa chỉ được ghi nhớ, bạn chỉ cần nhập mã.",
         pcBtn: "Tải chương trình Windows",
+        pcDl: "Đã tải xuống {n} lần",
         pcMethodANote: "Nếu Windows hiện cảnh báo khi chạy lần đầu, hãy nhấn 'Thông tin thêm → Vẫn chạy'.",
         pcMethodBTitle: "Cách B. Trình duyệt",
         pcMethodBP1: "Nhập địa chỉ hiển thị trên điện thoại vào thanh địa chỉ của trình duyệt trên PC và nhập mã truy cập.",
@@ -2143,6 +2156,7 @@
         pcMethodATitle: "Metodo A. Programma Windows (un solo file, nessuna installazione)",
         pcMethodAP1: "La prima volta inserisci indirizzo e codice di accesso; in seguito l'indirizzo viene ricordato e dovrai inserire solo il codice.",
         pcBtn: "Scarica il programma Windows",
+        pcDl: "Scaricato {n} volte finora",
         pcMethodANote: "Se al primo avvio Windows mostra un avviso, fai clic su 'Ulteriori informazioni → Esegui comunque'.",
         pcMethodBTitle: "Metodo B. Browser",
         pcMethodBP1: "Digita l'indirizzo mostrato sul telefono nella barra degli indirizzi del browser del PC e inserisci il codice di accesso.",
@@ -2259,6 +2273,7 @@
         pcMethodATitle: "วิธี A. โปรแกรม Windows (ไฟล์เดียว ไม่ต้องติดตั้ง)",
         pcMethodAP1: "ครั้งแรกให้ใส่ที่อยู่และรหัสเข้าถึง หลังจากนั้นที่อยู่จะถูกจดจำ คุณจึงใส่แค่รหัสเท่านั้น",
         pcBtn: "ดาวน์โหลดโปรแกรม Windows",
+        pcDl: "ดาวน์โหลดแล้ว {n} ครั้ง",
         pcMethodANote: "หาก Windows แสดงคำเตือนเมื่อเปิดครั้งแรก ให้คลิก 'ข้อมูลเพิ่มเติม → เรียกใช้ต่อไป'",
         pcMethodBTitle: "วิธี B. เบราว์เซอร์",
         pcMethodBP1: "พิมพ์ที่อยู่ที่แสดงบนโทรศัพท์ลงในแถบที่อยู่ของเบราว์เซอร์บน PC และใส่รหัสเข้าถึง",
@@ -2375,6 +2390,7 @@
         pcMethodATitle: "Sposób A. Program Windows (jeden plik, bez instalacji)",
         pcMethodAP1: "Za pierwszym razem wpisz adres i kod dostępu; potem adres zostanie zapamiętany i będziesz wpisywać tylko kod.",
         pcBtn: "Pobierz program Windows",
+        pcDl: "Pobrano dotychczas {n} razy",
         pcMethodANote: "Jeśli przy pierwszym uruchomieniu Windows pokaże ostrzeżenie, kliknij 'Więcej informacji → Uruchom mimo to'.",
         pcMethodBTitle: "Sposób B. Przeglądarka",
         pcMethodBP1: "Wpisz adres wyświetlany na telefonie w pasku adresu przeglądarki na PC i wprowadź kod dostępu.",
@@ -2395,7 +2411,9 @@
       }
       };
       var LANG_LIST = ["ko", "en", "de", "es", "pt", "fr", "ja", "zh", "ru", "id", "vi", "it", "th", "pl"];
-      function applyLang(lang) {
+      var curLang="ko"; var pcDlN=null;
+      function renderPcDl(){var el=document.getElementById("pcDlCount"); if(!el||pcDlN===null)return; var t=(I18N[curLang]&&I18N[curLang].pcDl)||I18N.ko.pcDl; el.textContent=t.replace("{n}",pcDlN.toLocaleString()); el.hidden=false;}
+      function applyLang(lang) { curLang=lang;
         if (LANG_LIST.indexOf(lang) < 0) lang = "ko";
         var d = I18N[lang];
         document.documentElement.lang = (lang === "zh") ? "zh-Hans" : lang;
@@ -2410,6 +2428,7 @@
         var sel = document.getElementById("langSel");
         if (sel && sel.value !== lang) sel.value = lang;
         try { localStorage.setItem("notipop-lang", lang); } catch (e) {}
+        renderPcDl();
       }
       (function initLang() {
         var saved = null;
@@ -2429,6 +2448,7 @@
           if (f) f.open = true;
         });
       }
+      fetch("https://api.github.com/repos/mikurazi8282-arch/mikurazi8282-arch.github.io/releases/tags/pc-v1.0").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){var n=0;(d.assets||[]).forEach(function(a){if(a.name==="NotiPopPC.exe")n+=a.download_count||0;});pcDlN=n;renderPcDl();}).catch(function(){});
     </script>
   </body>
 </html>
