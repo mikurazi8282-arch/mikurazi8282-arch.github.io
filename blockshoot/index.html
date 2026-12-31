@@ -110,6 +110,8 @@ body {
 		</div>
 
 		<script>
+window.addEventListener('error', e => { document.body.innerHTML += '<div style="position:fixed;inset:0;color:red;background:white;z-index:99;padding:20px">' + e.message + '</div>'; });
+window.addEventListener('unhandledrejection', e => { document.body.innerHTML += '<div style="position:fixed;inset:0;color:red;background:white;z-index:99;padding:20px">' + e.reason + '</div>'; });
 const _fetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {
   const url = typeof input === 'string' ? input : input.url;
