@@ -114,7 +114,7 @@ const _fetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {
   const url = typeof input === 'string' ? input : input.url;
   if (url && url.endsWith('.wasm')) {
-    const res = await _fetch(url + '.gz?v=19', init);
+    const res = await _fetch(url + '.gz?v=20', init);
     const stream = res.body.pipeThrough(new DecompressionStream('gzip'));
     const buf = await new Response(stream).arrayBuffer();
     return new Response(buf, {status: 200, headers: {'Content-Type': 'application/wasm'}});
@@ -123,13 +123,13 @@ window.fetch = async (input, init) => {
 };
 const _open = XMLHttpRequest.prototype.open;
 XMLHttpRequest.prototype.open = function(method, url, ...rest) {
-  if (typeof url === 'string' && url.endsWith('.pck')) url += '?v=19';
+  if (typeof url === 'string' && url.endsWith('.pck')) url += '?v=20';
   return _open.call(this, method, url, ...rest);
 };
 </script>
 <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":24602588,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":24602860,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
