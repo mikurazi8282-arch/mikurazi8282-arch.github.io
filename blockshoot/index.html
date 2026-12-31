@@ -116,7 +116,8 @@ window.fetch = async (input, init) => {
   if (url && url.endsWith('.wasm')) {
     const res = await _fetch(url + '.gz', init);
     const stream = res.body.pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream, {headers: {'Content-Type': 'application/wasm'}});
+    const buf = await new Response(stream).arrayBuffer();
+    return new Response(buf, {status: 200, headers: {'Content-Type': 'application/wasm'}});
   }
   return _fetch(input, init);
 };
